@@ -120,8 +120,8 @@ textarea{min-height:110px;font-size:12px}
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='1.5.2', SAVE_VERSION=2;
-const CHANGELOG=[['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='1.5.3', SAVE_VERSION=2;
+const CHANGELOG=[['1.5.3','Разделены локальные сохранения по аккаунтам, исправлено затирание игрового баланса при облачном обновлении профиля.'],['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -1954,7 +1954,7 @@ const Cloud = {
  async pushSave(){
   if(!this.session)return UI.toast('Войдите в аккаунт для облачного сохранения');
   if(!S)return UI.toast('Сначала начните карьеру');
-  try{await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');UI.toast('Облачное сохранение отправлено. Баланс хранится отдельно на сервере.')}
+  try{await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');UI.toast('Облачная карьера отправлена. Серверный административный баланс пока отдельно.')}
   catch(e){UI.toast('Ошибка облачного сохранения: '+e.message)}
  },
  async sync(){
@@ -2029,7 +2029,7 @@ A.cloudPlayerAction=async action=>{
  const amount=Number(UI.val('cloudAdminAmount'));
  const body={user_id:id,action,amount,reason:UI.val('cloudBanReason')};
  if(action==='set_role')body.role=UI.val('cloudRole');
- try{await Cloud.api('admin/player-action',body,'POST');await Cloud.refreshMe();UI.toast('Действие выполнено и баланс обновлён');Cloud.cache.players=null;Cloud.loadAdmin('players')}
+ try{await Cloud.api('admin/player-action',body,'POST');await Cloud.refreshMe();UI.toast('Серверное действие выполнено');Cloud.cache.players=null;Cloud.loadAdmin('players')}
  catch(e){UI.toast('Ошибка: '+e.message)}
 };
 A.cloudPromoCreate=async()=>{
@@ -2072,7 +2072,7 @@ Screens.admin=()=>{
  if(tab==='players'){
   h+='<h2>Поиск игроков</h2><div class="row"><input id="cloudPlayerSearch" placeholder="Ник игрока" value="'+U.clean(UI.f.adminSearch||'')+'"><button class="btn pri" data-a="cloudSearchPlayers">Найти</button></div>';
   const list=Cloud.cache.players?.players||[];
-  h+=list.map(p=>'<div class="card"><div class="between"><div class="grow"><b>'+U.clean(p.nickname)+'</b><div class="mut">'+p.user_id+'</div><div class="mut">Ур. '+p.level+' · XP '+p.xp+' · '+U.clean(p.role)+' · '+(p.is_banned?'ЗАБЛОКИРОВАН':'Активен')+'</div><div class="mut">Баланс сервера: '+U.money(p.wallet?.balance||0)+'</div></div>'+V.btn(UI.f.adminTarget===p.user_id?'Выбран':'Открыть','cloudSelectPlayer',p.user_id,'','sm'+(UI.f.adminTarget===p.user_id?' pri':''))+'</div></div>').join('')||'<p class="mut">Игроки не найдены.</p>';
+  h+=list.map(p=>'<div class="card"><div class="between"><div class="grow"><b>'+U.clean(p.nickname)+'</b><div class="mut">'+p.user_id+'</div><div class="mut">Ур. '+p.level+' · XP '+p.xp+' · '+U.clean(p.role)+' · '+(p.is_banned?'ЗАБЛОКИРОВАН':'Активен')+'</div><div class="mut">Баланс сервера (не игровой): '+U.money(p.wallet?.balance||0)+'</div></div>'+V.btn(UI.f.adminTarget===p.user_id?'Выбран':'Открыть','cloudSelectPlayer',p.user_id,'','sm'+(UI.f.adminTarget===p.user_id?' pri':''))+'</div></div>').join('')||'<p class="mut">Игроки не найдены.</p>';
   const selected=list.find(p=>p.user_id===UI.f.adminTarget);
   if(selected)h+='<h2>Управление: '+U.clean(selected.nickname)+'</h2><div class="card"><label class="mut">Сумма операции, ₽</label><input id="cloudAdminAmount" type="number" min="1" value="10000"><div class="grid2" style="margin-top:8px">'+V.btn('＋ Начислить деньги','cloudPlayerAction','add_balance','','sm pri')+V.btn('− Списать деньги','cloudPlayerAction','subtract_balance','','sm no')+V.btn('Начислить XP','cloudPlayerAction','grant_xp','','sm')+V.btn(selected.is_banned?'Разблокировать':'Заблокировать','cloudPlayerAction',selected.is_banned?'unban':'ban','','sm no')+V.btn('Сбросить облачное сохранение','cloudPlayerAction','reset_save','','sm no')+'</div><label class="mut">Причина блокировки</label><input id="cloudBanReason" placeholder="Причина (если блокировка)"><label class="mut">Роль (только OWNER)</label><select id="cloudRole"><option>PLAYER</option><option>MODERATOR</option><option>ADMIN</option></select>'+V.btn('Изменить роль','cloudPlayerAction','set_role','','wide')+'</div>';
  }
