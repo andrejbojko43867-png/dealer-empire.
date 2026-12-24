@@ -409,7 +409,7 @@ const Save={
   id=String(id||'');if(!id)return null;if(this.userId===id)return S;
   const legacy=this.get('dealer_empire_save'),claimed=this.get('dealer_empire_legacy_claimed')==='1';
   this.userId=id;const scoped=this.get(this.KEY);
-  if(scoped){try{S=this.unpack(scoped)}catch(e){this.notice='Локальное сохранение профиля повреждено: '+e.message;S=null}}
+  if(scoped){this.set('dealer_empire_legacy_claimed','1');try{S=this.unpack(scoped)}catch(e){this.notice='Локальное сохранение профиля повреждено: '+e.message;S=null}}
   else if(!claimed&&legacy){try{S=this.unpack(legacy);this.write();this.set('dealer_empire_legacy_claimed','1');this.notice='Старое сохранение перенесено в профиль первого аккаунта.'}catch(e){this.set('dealer_empire_legacy_claimed','1');S=null}}
   else S=null;
   return S;
