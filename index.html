@@ -120,8 +120,8 @@ textarea{min-height:110px;font-size:12px}
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='1.0.0', SAVE_VERSION=1;
-const CHANGELOG=[['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='1.1.0', SAVE_VERSION=2;
+const CHANGELOG=[['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -394,7 +394,7 @@ function newState(scen){
   skills:{trade:0,nego:0,repair:0,manage:0},home:'sleep',items:[],listings:[],chats:{},contacts:{},parts:{},jobs:[],
   props:[{id:1,type:'garage',district:'sleep',own:false}],staff:[],cands:[],contracts:[],orders:[],loans:[],
   invest:{dep:0,qty:{},px:{NVG:100,TEH:250,RTL:60},hist:{NVG:[100],TEH:[250],RTL:[60]}},
-  demand:{},dhist:{},mods:[],comps:[],stats:{},ach:{},quests:{},daily:[],weekly:null,news:[],reviews:[],reports:[],deals:[],collection:{},upgrades:{},pending:[],choice:null,
+  demand:{},dhist:{},mods:[],comps:[],stats:{},ach:{},quests:{},daily:[],weekly:null,news:[],reviews:[],reports:[],deals:[],collection:{},upgrades:{},pending:[],choice:null,giftClaimed:false,promoUsed:[],promoHistory:[],
   ledger:newLedger(),taxBase:0,taxDue:0,theme:'gold',settings:{fx:true,vibro:true,scoutBudget:15000},tut:0,side:0};
  D.cats.forEach(c=>{s.demand[c.id]=1;s.dhist[c.id]=[1]});
  s.comps=D.compSrc.split(';').map(x=>{const a=x.split('|');return{n:a[0],style:a[1],cat:a[2],cap:+a[3],aggr:+a[4],district:a[5],shops:+a[3]>600000?2:+a[3]>300000?1:0,rev:Math.round(+a[3]*.03),bought:0,hist:[+a[3]]}});
@@ -405,7 +405,7 @@ function newLedger(){return{rev:0,cogs:0,buys:0,rent:0,salary:0,tax:0,interest:0
 /* ---------- Save: версии, контрольная сумма, резервные копии ---------- */
 const Save={
  KEY:'dealer_empire_save',mem:{},ok:true,timer:null,notice:'',
- MIGRATIONS:{/* пример для будущих версий: 1:d=>{d.newField=0} */},
+ MIGRATIONS:{1:d=>{if(typeof d.giftClaimed!=='boolean')d.giftClaimed=false;if(!Array.isArray(d.promoUsed))d.promoUsed=[];if(!Array.isArray(d.promoHistory))d.promoHistory=[]}},
  get(k){try{return localStorage.getItem(k)}catch(e){this.ok=false;return this.mem[k]||null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){this.ok=false;this.mem[k]=v}},
  del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]},
@@ -1262,6 +1262,55 @@ const World={
 };
 World.QL=World.quests();World.AL=World.achs();
 
+/* ---------- Promo: стартовый подарок и промокоды ---------- */
+const Promo={
+ giftKey:'dealer_empire_gift_claimed',
+ globalKey:'dealer_empire_promo_global',
+ codes:{
+  NOVOGRAD:{title:'Бонус Новограда',cash:7000,xp:100},
+  KISLORODOW:{title:'Поддержка автора',cash:15000,xp:200},
+  DEALER26:{title:'Праздничный набор',cash:25000,xp:250}
+ },
+ globalUsed(){
+  try{const a=JSON.parse(Save.get(this.globalKey)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}
+ },
+ claimGift(){
+  if(!S)return;
+  if(S.giftClaimed||Save.get(this.giftKey)==='1'){S.giftClaimed=true;return UI.toast('Стартовый подарок уже получен')};
+  S.giftClaimed=true;Save.set(this.giftKey,'1');
+  G.earn(5000,'income');G.xp(100);
+  const m=D.models.find(x=>x.n==='Kvant Note 7');
+  if(m&&G.used()<G.capacity()){
+   S.items.push({id:G.id(),model:m.id,kind:'new',cond:100,defects:[],box:true,receipt:true,wasRep:false,age:0,checked:{},cost:0,day:S.day,from:'Стартовый подарок DEALER EMPIRE',listed:null});
+   if(!S.collection[m.id]){S.collection[m.id]=1;G.stat('collection')}
+   UI.toast('🎁 Подарок получен: +5 000 ₽, Kvant Note 7 и 100 XP');
+  }else{
+   G.earn(7000,'income');
+   UI.toast('🎁 Подарок получен: +12 000 ₽ и 100 XP (склад заполнен)');
+  }
+  G.news('Получен стартовый подарок DEALER EMPIRE.');
+  Save.write();
+ },
+ redeem(raw){
+  if(!S)return;
+  const code=String(raw||'').trim().toUpperCase().replace(/\\s+/g,'');
+  if(!/^[A-Z0-9_-]{4,24}$/.test(code))return UI.toast('Введите корректный промокод');
+  const reward=this.codes[code];
+  if(!reward)return UI.toast('Промокод не найден или уже не действует');
+  const global=this.globalUsed();
+  if(S.promoUsed.includes(code)||global.includes(code))return UI.toast('Этот промокод уже активирован на устройстве');
+  S.promoUsed.push(code);
+  global.push(code);Save.set(this.globalKey,JSON.stringify(global));
+  G.earn(reward.cash,'income');G.xp(reward.xp);
+  const label=U.money(reward.cash)+' и '+reward.xp+' XP';
+  S.promoHistory.unshift({code,day:S.day,reward:label});
+  S.promoHistory=S.promoHistory.slice(0,30);
+  G.news('Активирован промокод '+code+': '+label+'.');
+  UI.toast('Промокод активирован: +'+label);
+  Save.write();
+ }
+};
+
 /* ---------- Графика: логотип, иконки, аватары, графики ---------- */
 const Art={
  gid:0,
@@ -1309,7 +1358,7 @@ const UI={
  paintSheet(){if(this.sheet)this.$('sheet').innerHTML=this.sheet()},
  closeSheet(){this.sheet=null;this.$('modal').classList.remove('on')},
  confirm(text,yes){this.yes=yes;this.open(()=>`<p style="margin-bottom:14px">${text}</p><div class="grid2"><button class="btn" data-a="close">Отмена</button><button class="btn pri" data-a="yes">Подтвердить</button></div>`)},
- titles:{main:'DEALER EMPIRE',market:'Рынок',listing:'Объявление',chats:'Сообщения',chat:'Переписка',deals:'Сделки',stock:'Склад',item:'Устройство',repair:'Ремонт',sales:'Продажи',shops:'Магазины',business:'Бизнес',realty:'Недвижимость',staff:'Персонал',bank:'Банк',rivals:'Конкуренты',stats:'Статистика',ach:'Достижения',profile:'Профиль',settings:'Настройки',about:'Об игре',more:'Все разделы'},
+ titles:{main:'DEALER EMPIRE',market:'Рынок',listing:'Объявление',chats:'Сообщения',chat:'Переписка',deals:'Сделки',stock:'Склад',item:'Устройство',repair:'Ремонт',sales:'Продажи',shops:'Магазины',business:'Бизнес',realty:'Недвижимость',staff:'Персонал',bank:'Банк',rivals:'Конкуренты',stats:'Статистика',ach:'Достижения',profile:'Профиль',settings:'Настройки',about:'Об игре',rewards:'Подарки и промокоды',more:'Все разделы'},
  render(){
   if(!S)return;
   document.body.dataset.theme=S.theme;
@@ -1359,6 +1408,15 @@ const V={
 
 /* ---------- Экраны ---------- */
 const Screens={};
+Screens.rewards=()=>{
+ const giftDone=S.giftClaimed||Save.get(Promo.giftKey)==='1';
+ const codes=Object.entries(Promo.codes);
+ return `<div class="card gold"><div class="between"><b class="goldt">🎁 Стартовый подарок</b><span class="tag y">${giftDone?'Получен':'Доступен'}</span></div><p style="margin:8px 0">Набор начинающего перекупа: 5 000 ₽, смартфон Kvant Note 7 и 100 XP. Один раз на устройстве.</p>${giftDone?'<div class="green">Подарок уже активирован.</div>':V.btn('Забрать подарок','claimGift','','','pri wide')}</div>
+ <h2>Активация промокода</h2><div class="card"><input id="promoIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите промокод" style="width:100%;margin-bottom:8px"><div class="mut" style="margin-bottom:8px">Каждый код можно активировать один раз на устройстве. Игра работает офлайн, серверная проверка не используется.</div>${V.btn('Активировать промокод','redeemPromo','','','pri wide')}</div>
+ <h2>Доступные промокоды</h2>${codes.map(([code,r])=>`<div class="card"><div class="between"><b class="goldt">${code}</b><span class="tag ${S.promoUsed.includes(code)||Promo.globalUsed().includes(code)?'':'g'}">${S.promoUsed.includes(code)||Promo.globalUsed().includes(code)?'Активирован':'Доступен'}</span></div><div class="mut">${r.title}</div><div style="margin-top:5px">+${U.money(r.cash)} · +${r.xp} XP</div></div>`).join('')}
+ <h2>История активаций</h2>${S.promoHistory.length?S.promoHistory.map(x=>`<div class="card"><div class="between"><b>${U.clean(x.code)}</b><span class="mut">День ${x.day}</span></div><div class="green">${U.clean(x.reward)}</div></div>`).join(''):'<p class="mut">Пока нет активированных промокодов.</p>'}
+ <p class="mut" style="margin-top:10px">Промокоды действуют в автономной версии и ограничиваются текущим устройством. При очистке данных приложения список локальных активаций может сброситься.</p>`;
+};
 Screens.main=()=>{
  const done=S.tut>=5;
  const steps=['Откройте объявление «Kvant Note 7» на рынке — оно отмечено тегом «Обучение».','Напишите продавцу: задайте вопрос и предложите свою цену.','Цена согласована! Откройте объявление или чат и купите телефон.','Откройте телефон на складе и выставьте на продажу дороже, чем купили.','Откройте «Сообщения», договоритесь с покупателем и передайте товар.'];
@@ -1384,7 +1442,7 @@ Screens.main=()=>{
  h+='<h2>Новости Новограда</h2><div class="card">'+S.news.slice(0,8).map(n=>`<div style="margin-bottom:6px"><span class="mut">День ${n.d}.</span> ${n.t}</div>`).join('')+'</div><div class="mut" style="text-align:center">DEALER EMPIRE · By.Kislorodow</div>';
  return h;
 };
-Screens.more=()=>`<div class="grid3">${[['main','Главная'],['market','Рынок'],['chats','Сообщения'],['deals','Сделки'],['stock','Склад'],['repair','Ремонт'],['sales','Продажи'],['shops','Магазины'],['business','Бизнес'],['realty','Недвижимость'],['staff','Персонал'],['bank','Банк'],['rivals','Конкуренты'],['stats','Статистика'],['ach','Достижения'],['profile','Профиль'],['settings','Настройки'],['about','Об игре']].map(([k,n])=>`<button class="btn" style="padding:14px 2px;font-size:11.5px" data-a="go" data-v="${k}"><span class="goldt">${Art.ico(k,28)}</span><br>${n}</button>`).join('')}</div><div style="margin-top:12px">${V.btn('🏠 Главное меню','title','','','wide')}</div><p class="mut" style="text-align:center;margin-top:12px">By.Kislorodow</p>`;
+Screens.more=()=>`<div class="grid3">${[['main','Главная'],['market','Рынок'],['chats','Сообщения'],['deals','Сделки'],['stock','Склад'],['repair','Ремонт'],['sales','Продажи'],['shops','Магазины'],['business','Бизнес'],['realty','Недвижимость'],['staff','Персонал'],['bank','Банк'],['rivals','Конкуренты'],['stats','Статистика'],['ach','Достижения'],['profile','Профиль'],['settings','Настройки'],['about','Об игре'],['rewards','Подарки и промокоды']].map(([k,n])=>`<button class="btn" style="padding:14px 2px;font-size:11.5px" data-a="go" data-v="${k}"><span class="goldt">${Art.ico(k,28)}</span><br>${n}</button>`).join('')}</div><div style="margin-top:12px">${V.btn('🏠 Главное меню','title','','','wide')}</div><p class="mut" style="text-align:center;margin-top:12px">By.Kislorodow</p>`;
 Screens.market=()=>{
  const f=UI.f;
  let list=S.listings.filter(l=>(f.cat==='all'||G.model(l.model).cat===f.cat)&&(f.dist==='all'||l.district===f.dist)&&(!f.q||G.model(l.model).n.toLowerCase().includes(f.q.toLowerCase())));
@@ -1662,6 +1720,8 @@ const A={
  order:i=>Biz.order(+i),contract:i=>Biz.contract(+i),deliver:id=>Biz.deliver(id),
  wholesale:c=>UI.confirm('Продать оптом все вещи категории «'+G.cat(c).n+'»?',()=>Biz.wholesaleSell(c)),
  skill:k=>Biz.skill(k),theme:k=>{S.theme=k},
+  claimGift:()=>Promo.claimGift(),
+  redeemPromo:()=>Promo.redeem(UI.val('promoIn')),
  sideJob:()=>Biz.sideJob(),
  choose:o=>World.choose(o),
  claim:(t,i)=>World.claim(t,+i),
