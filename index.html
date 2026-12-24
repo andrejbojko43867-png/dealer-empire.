@@ -1895,6 +1895,11 @@ const Cloud = {
   if(!this.session)return null;
   const data=await this.api('me');
   this.me=data;this.profile=data.profile;
+  if(S&&data.wallet){
+   S.cash=Math.max(0,Number(data.wallet.balance)||0);
+   S.bank=Math.max(0,Number(data.wallet.bank_balance)||0);
+   Save.write();
+  }
   return data;
  },
  async signIn(){
@@ -1924,7 +1929,7 @@ const Cloud = {
  async pushSave(){
   if(!this.session)return UI.toast('Войдите в аккаунт для облачного сохранения');
   if(!S)return UI.toast('Сначала начните карьеру');
-  try{await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');UI.toast('Облачное сохранение обновлено')}
+  try{await this.api('save',{save_version:SAVE_VERSION,payload:S,wallet:{balance:S.cash,bank_balance:S.bank}},'POST');UI.toast('Облачное сохранение и кошелёк обновлены')}
   catch(e){UI.toast('Ошибка облачного сохранения: '+e.message)}
  },
  async sync(){
@@ -1936,8 +1941,8 @@ const Cloud = {
      try{S=data.save.payload;Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
     });
    }else if(S){
-    await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');
-    UI.toast('Локальная карьера отправлена в облако');
+    await this.api('save',{save_version:SAVE_VERSION,payload:S,wallet:{balance:S.cash,bank_balance:S.bank}},'POST');
+    UI.toast('Локальная карьера и кошелёк отправлены в облако');
    }else UI.toast('Облачного сохранения пока нет');
   }catch(e){UI.toast('Синхронизация не выполнена: '+e.message)}
  },
@@ -2021,7 +2026,7 @@ Screens.admin=()=>{
   const list=Cloud.cache.players?.players||[];
   h+=list.map(p=>'<div class="card"><div class="between"><div class="grow"><b>'+U.clean(p.nickname)+'</b><div class="mut">'+p.user_id+'</div><div class="mut">Ур. '+p.level+' · XP '+p.xp+' · '+U.clean(p.role)+' · '+(p.is_banned?'ЗАБЛОКИРОВАН':'Активен')+'</div><div class="mut">Баланс сервера: '+U.money(p.wallet?.balance||0)+'</div></div>'+V.btn(UI.f.adminTarget===p.user_id?'Выбран':'Открыть','cloudSelectPlayer',p.user_id,'','sm'+(UI.f.adminTarget===p.user_id?' pri':''))+'</div></div>').join('')||'<p class="mut">Игроки не найдены.</p>';
   const selected=list.find(p=>p.user_id===UI.f.adminTarget);
-  if(selected)h+='<h2>Управление: '+U.clean(selected.nickname)+'</h2><div class="card"><label class="mut">Сумма для баланса, ₽</label><input id="cloudAdminAmount" type="number" value="10000"><div class="grid2" style="margin-top:8px">'+V.btn('Установить баланс','cloudPlayerAction','set_balance','','sm pri')+V.btn('Начислить XP','cloudPlayerAction','grant_xp','','sm')+V.btn(selected.is_banned?'Разблокировать':'Заблокировать','cloudPlayerAction',selected.is_banned?'unban':'ban','','sm no')+V.btn('Сбросить облачное сохранение','cloudPlayerAction','reset_save','','sm no')+'</div><label class="mut">Причина блокировки</label><input id="cloudBanReason" placeholder="Причина (если блокировка)"><label class="mut">Роль (только OWNER)</label><select id="cloudRole"><option>PLAYER</option><option>MODERATOR</option><option>ADMIN</option></select>'+V.btn('Изменить роль','cloudPlayerAction','set_role','','wide')+'</div>';
+  if(selected)h+='<h2>Управление: '+U.clean(selected.nickname)+'</h2><div class="card"><label class="mut">Сумма операции, ₽</label><input id="cloudAdminAmount" type="number" min="1" value="10000"><div class="grid2" style="margin-top:8px">'+V.btn('＋ Начислить деньги','cloudPlayerAction','add_balance','','sm pri')+V.btn('− Списать деньги','cloudPlayerAction','subtract_balance','','sm no')+V.btn('Начислить XP','cloudPlayerAction','grant_xp','','sm')+V.btn(selected.is_banned?'Разблокировать':'Заблокировать','cloudPlayerAction',selected.is_banned?'unban':'ban','','sm no')+V.btn('Сбросить облачное сохранение','cloudPlayerAction','reset_save','','sm no')+'</div><label class="mut">Причина блокировки</label><input id="cloudBanReason" placeholder="Причина (если блокировка)"><label class="mut">Роль (только OWNER)</label><select id="cloudRole"><option>PLAYER</option><option>MODERATOR</option><option>ADMIN</option></select>'+V.btn('Изменить роль','cloudPlayerAction','set_role','','wide')+'</div>';
  }
  if(tab==='promos'){
   h+='<h2>Создать глобальный промокод</h2><div class="card"><label class="mut">Код</label><input id="cloudPromoCode" maxlength="40" placeholder="KISLORODOW2027"><label class="mut">Описание</label><input id="cloudPromoDesc" maxlength="300" placeholder="Награда для игроков"><div class="grid2"><div><label class="mut">Деньги, ₽</label><input id="cloudPromoMoney" type="number" min="0" value="5000"></div><div><label class="mut">XP</label><input id="cloudPromoXp" type="number" min="0" value="100"></div><div><label class="mut">Общий лимит</label><input id="cloudPromoTotal" type="number" min="0" placeholder="Без лимита"></div><div><label class="mut">На игрока</label><input id="cloudPromoPerPlayer" type="number" min="1" value="1"></div></div><label class="mut">Начало действия</label><input id="cloudPromoStart" type="datetime-local"><label class="mut">Окончание</label><input id="cloudPromoEnd" type="datetime-local">'+V.btn('Создать промокод','cloudPromoCreate','','','pri wide')+'</div><h2>Глобальные промокоды</h2>'+((Cloud.cache.promos?.promos||[]).map(p=>'<div class="card"><div class="between"><b class="goldt">'+U.clean(p.code)+'</b><span class="tag">'+(p.enabled?'Включён':'Отключён')+'</span></div><div class="mut">'+U.clean(p.description)+'</div><div class="mut">+'+U.money(p.reward_money)+' · +'+p.reward_xp+' XP · Использовано '+p.used_count+(p.total_uses==null?' / ∞':' / '+p.total_uses)+'</div><div class="grid2" style="margin-top:8px">'+V.btn(p.enabled?'Отключить':'Включить','cloudPromoToggle',p.id,'','sm')+V.btn('Удалить','cloudPromoDelete',p.id,'','sm no')+'</div></div>').join('')||'<p class="mut">Глобальных промокодов пока нет.</p>');
