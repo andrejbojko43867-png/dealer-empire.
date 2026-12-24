@@ -1975,10 +1975,11 @@ const Cloud = {
  },
  titlePanel(){
   if(!this.client)return '<div class="card" style="width:min(100%,360px);margin-top:14px"><b>АВТОРИЗАЦИЯ ОБЯЗАТЕЛЬНА</b><p class="mut">Не удалось подключить сервис регистрации. Игровой процесс заблокирован. Проверьте интернет и перезагрузите страницу.</p><button class="btn pri wide" onclick="location.reload()">Повторить подключение</button></div>';
-  if(this.session){
-   const p=this.profile||{};
+  if(this.session&&this.profile&&!this.profile.is_banned){
+   const p=this.profile;
    return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><div class="between"><b class="goldt">ОБЛАЧНЫЙ АККАУНТ</b><span class="tag g">Подключён</span></div><div style="margin-top:6px"><b>'+U.clean(this.session.user.email||'Аккаунт')+'</b></div><div class="mut">Роль: '+U.clean(p.role||'PLAYER')+' · '+U.clean(p.nickname||'Игрок')+'</div><div class="grid2" style="margin-top:9px"><button class="btn pri" data-a="cloudSync">Синхронизация</button><button class="btn" data-a="cloudPush">Сохранить в облако</button></div><div class="grid2" style="margin-top:7px">'+(p.role&&p.role!=='PLAYER'?'<button class="btn" data-a="go" data-v="admin">Админ-панель</button>':'<span class="mut">Права администратора не назначены</span>')+'<button class="btn no" data-a="cloudLogout">Выйти</button></div></div>';
   }
+  if(this.session)return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><b class="red">ПРОФИЛЬ НЕ ПОДТВЕРЖДЁН</b><p class="mut">Сервер не подтвердил профиль аккаунта. Игровой процесс заблокирован. Выйдите и войдите снова или обратитесь к администратору.</p><button class="btn no wide" data-a="cloudLogout">Выйти из аккаунта</button></div>';
   return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><div class="between"><b class="goldt">АККАУНТ DEALER EMPIRE</b><span class="tag">Онлайн</span></div><p class="mut" style="margin:5px 0 8px">Регистрация нужна для облачного профиля и глобальной игры.</p><input id="cloudNick" maxlength="32" placeholder="Игровой ник" style="margin-bottom:7px"><input id="cloudEmail" type="email" autocomplete="email" placeholder="Электронная почта" style="margin-bottom:7px"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Пароль (минимум 8 символов)"><div class="grid2" style="margin-top:8px"><button class="btn pri" data-a="cloudSignIn">Войти</button><button class="btn" data-a="cloudSignUp">Регистрация</button></div><p class="mut" style="margin-top:7px">Если регистрация требует подтверждения, проверьте почту. Пароль хранится в Supabase Auth, а не в сохранении игры.</p></div>';
  }
 };
