@@ -438,12 +438,51 @@ const Save={
   Object.keys(base.ledger).forEach(k=>{if(!Number.isFinite(d.ledger[k]))d.ledger[k]=0});
   ['qty','px','hist','avg'].forEach(k=>{if(!isObj(d.invest[k]))d.invest[k]={}});
   const okM=x=>isObj(x)&&Number.isInteger(x.model)&&!!D.models[x.model];
-  d.items=d.items.filter(okM);d.listings=d.listings.filter(okM);
+  const cleanItem=x=>{
+   if(!okM(x))return false;
+   x.kind=['new','refurb','used'].includes(x.kind)?x.kind:'used';
+   x.cond=U.clamp(Number.isFinite(x.cond)?x.cond:70,0,100);
+   x.defects=Array.isArray(x.defects)?x.defects.filter(z=>isObj(z)&&D.parts[z.part]).map(z=>Object.assign({},z,{sev:U.clamp(Number.isFinite(z.sev)?z.sev:.5,0,1),found:!!z.found,fixed:!!z.fixed})):[];
+   x.checked=isObj(x.checked)?x.checked:{};
+   x.age=Math.max(0,Number.isFinite(x.age)?x.age:0);
+   x.box=!!x.box;x.receipt=!!x.receipt;x.wasRep=!!x.wasRep;
+   return true;
+  };
+  d.items=d.items.filter(x=>cleanItem(x));
+  d.items.forEach((x,i)=>{if(!Number.isFinite(x.id))x.id=i+1;if(!Number.isFinite(x.cost)||x.cost<0)x.cost=0;if(!Number.isFinite(x.day))x.day=d.day;if(!isObj(x.listed))x.listed=null});
+  d.listings=d.listings.filter(x=>cleanItem(x));
+  d.listings.forEach((x,i)=>{
+   if(!Number.isFinite(x.id))x.id=100000+i;
+   x.district=D.districts.some(z=>z.id===x.district)?x.district:'sleep';
+   x.ask=Math.max(0,Number.isFinite(x.ask)?x.ask:0);x.min=U.clamp(Number.isFinite(x.min)?x.min:x.ask,0,x.ask);x.price0=Math.max(0,Number.isFinite(x.price0)?x.price0:x.ask);
+   x.day=Math.max(1,Number.isFinite(x.day)?x.day:d.day);x.expires=Math.max(d.day,Number.isFinite(x.expires)?x.expires:d.day+2);
+   x.seller=isObj(x.seller)?x.seller:{};
+   x.seller.name=typeof x.seller.name==='string'?x.seller.name.slice(0,80):'Продавец';
+   x.seller.type=U.clamp(Number.isInteger(x.seller.type)?x.seller.type:0,0,D.npcTypes.length-1);
+   x.seller.seed=Math.max(1,Number.isFinite(x.seller.seed)?x.seller.seed:1);
+   x.seller.honest=U.clamp(Number.isFinite(x.seller.honest)?x.seller.honest:.5,0,1);
+   x.desc=typeof x.desc==='string'?x.desc.slice(0,500):'Объявление';
+   x.special=typeof x.special==='string'?x.special:'';
+   x.visited=!!x.visited;
+   if(Array.isArray(x.lot))x.lot=x.lot.filter(cleanItem);else delete x.lot;
+  });
   d.props=d.props.filter(p=>isObj(p)&&D.props[p.type]);
   if(!d.props.length)d.props=base.props;
   d.staff=d.staff.filter(x=>isObj(x)&&D.roles[x.role]);
+  d.staff.forEach(x=>{if(!Number.isFinite(x.salary)||x.salary<0)x.salary=D.roles[x.role].sal;if(!Number.isFinite(x.skill))x.skill=1});
   d.cands=d.cands.filter(x=>isObj(x)&&D.roles[x.role]);
-  Object.keys(d.chats).forEach(k=>{const c=d.chats[k];if(!isObj(c)||!Array.isArray(c.msgs))delete d.chats[k];else c.msgs=c.msgs.filter(m=>isObj(m)&&typeof m.t==='string'&&typeof m.f==='string')});
+  d.cands.forEach(x=>{if(!Number.isFinite(x.salary)||x.salary<0)x.salary=D.roles[x.role].sal;if(!Number.isFinite(x.skill))x.skill=1});
+  Object.keys(d.chats).forEach(k=>{
+   const c=d.chats[k];
+   if(!isObj(c)||!Array.isArray(c.msgs)){delete d.chats[k];return}
+   c.msgs=c.msgs.filter(m=>isObj(m)&&typeof m.t==='string'&&typeof m.f==='string');
+   c.who=isObj(c.who)?c.who:{};
+   c.who.name=typeof c.who.name==='string'?c.who.name.slice(0,80):'Контакт';
+   c.who.type=U.clamp(Number.isInteger(c.who.type)?c.who.type:0,0,D.npcTypes.length-1);
+   c.who.seed=Math.max(1,Number.isFinite(c.who.seed)?c.who.seed:1);
+   c.asked=isObj(c.asked)?c.asked:{};
+   c.side=c.side==='buyer'?'buyer':'seller';
+  });
   return d;
  },
  write(){if(!S)return;clearTimeout(this.timer);this.timer=null;this.set(this.KEY,this.pack(S))},
