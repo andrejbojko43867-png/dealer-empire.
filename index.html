@@ -1981,7 +1981,7 @@ A.cloudPlayerAction=async action=>{
  const amount=Number(UI.val('cloudAdminAmount'));
  const body={user_id:id,action,amount,reason:UI.val('cloudBanReason')};
  if(action==='set_role')body.role=UI.val('cloudRole');
- try{await Cloud.api('admin/player-action',body,'POST');UI.toast('Действие выполнено');Cloud.cache.players=null;Cloud.loadAdmin('players')}
+ try{await Cloud.api('admin/player-action',body,'POST');await Cloud.refreshMe();UI.toast('Действие выполнено и баланс обновлён');Cloud.cache.players=null;Cloud.loadAdmin('players')}
  catch(e){UI.toast('Ошибка: '+e.message)}
 };
 A.cloudPromoCreate=async()=>{
