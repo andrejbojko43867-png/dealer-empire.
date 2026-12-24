@@ -412,20 +412,38 @@ const Save={
  pack(s){const data=JSON.stringify(s);return JSON.stringify({app:'DEALER_EMPIRE',v:SAVE_VERSION,ts:Date.now(),sum:U.hash(data),data})},
  sanitize(o){if(typeof o==='string')return U.clean(o);if(Array.isArray(o))return o.map(x=>this.sanitize(x));if(o&&typeof o==='object'){const r={};for(const k in o){if(k!=='__proto__')r[U.clean(k)]=this.sanitize(o[k])}return r}return o},
  unpack(str){
+  if(typeof str!=='string'||str.length>5e6)throw Error('Некорректный или слишком большой файл сохранения');
   const w=JSON.parse(str);
   if(!w||w.app!=='DEALER_EMPIRE'||typeof w.data!=='string')throw Error('Это не сохранение DEALER EMPIRE');
+  if(!Number.isInteger(w.v)||w.v<1)throw Error('Неизвестная версия сохранения');
   if(U.hash(w.data)!==w.sum)throw Error('Контрольная сумма не совпадает');
   if(w.v>SAVE_VERSION)throw Error('Сохранение из более новой версии игры');
   let d=JSON.parse(w.data);
+  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Повреждена структура сохранения');
   for(let v=w.v;v<SAVE_VERSION;v++){if(this.MIGRATIONS[v])this.MIGRATIONS[v](d);d.v=v+1}
   d=this.sanitize(d);
-  const base=newState(d.scenario||'classic');
-  for(const k in base){const b=base[k];if(d[k]===undefined||(b!==null&&typeof d[k]!==typeof b)||Array.isArray(b)!==Array.isArray(d[k])&&b!==null)d[k]=b}
+  const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const scenario=D.scenarios&&D.scenarios[d.scenario]?d.scenario:'classic';
+  const base=newState(scenario);
+  for(const k in base){
+   const b=base[k],v=d[k];
+   if(Array.isArray(b)){if(!Array.isArray(v))d[k]=b}
+   else if(isObj(b)){if(!isObj(v))d[k]=b}
+   else if(typeof v!==typeof b||(typeof b==='number'&&!Number.isFinite(v)))d[k]=b;
+  }
   ['day','time','cash','bank','xp','level','rep','seq'].forEach(k=>{if(!Number.isFinite(d[k]))d[k]=base[k]});
-  ['ledger','settings','invest','skills'].forEach(k=>d[k]=Object.assign(base[k],d[k]));
-  const okM=x=>x&&D.models[x.model];
+  d.day=Math.max(1,Math.floor(d.day));d.time=U.clamp(Math.floor(d.time),0,1440);
+  ['cash','bank','xp','level','seq'].forEach(k=>d[k]=Math.max(k==='level'||k==='seq'?1:0,Math.floor(d[k])));
+  ['ledger','settings','invest','skills'].forEach(k=>d[k]=Object.assign({},base[k],d[k]));
+  Object.keys(base.ledger).forEach(k=>{if(!Number.isFinite(d.ledger[k]))d.ledger[k]=0});
+  ['qty','px','hist','avg'].forEach(k=>{if(!isObj(d.invest[k]))d.invest[k]={}});
+  const okM=x=>isObj(x)&&Number.isInteger(x.model)&&!!D.models[x.model];
   d.items=d.items.filter(okM);d.listings=d.listings.filter(okM);
+  d.props=d.props.filter(p=>isObj(p)&&D.props[p.type]);
   if(!d.props.length)d.props=base.props;
+  d.staff=d.staff.filter(x=>isObj(x)&&D.roles[x.role]);
+  d.cands=d.cands.filter(x=>isObj(x)&&D.roles[x.role]);
+  Object.keys(d.chats).forEach(k=>{const c=d.chats[k];if(!isObj(c)||!Array.isArray(c.msgs))delete d.chats[k];else c.msgs=c.msgs.filter(m=>isObj(m)&&typeof m.t==='string'&&typeof m.f==='string')});
   return d;
  },
  write(){if(!S)return;clearTimeout(this.timer);this.timer=null;this.set(this.KEY,this.pack(S))},
@@ -619,10 +637,13 @@ const Intent={
   const t=text.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   if(/(дурак|идиот|мошенник|жулик|кидала|лошар|тупой|тупая|козел|урод|придур|пошел ты|заткни|хамло)/.test(t))return{k:'insult'};
   let m,price=null;
-  if((m=t.match(/(\d{1,2}) ?(%|процент)/))&&/(скид|скин|уступ|дешевле|минус)/.test(t))price=U.round(ref*(1-m[1]/100));
+  if((m=t.match(/(\d{1,3}(?:[.,]\d+)?)\s*(%|процент(?:а|ов)?)/))&&/(скид|скин|уступ|дешевле|минус)/.test(t)){
+   const discount=U.clamp(parseFloat(m[1].replace(',','.')),0,100);
+   price=U.round(ref*(1-discount/100));
+  }
   else if((m=t.match(/(\d+(?:[.,]\d+)?) ?(к|k|тыс[а-я]*|т\.?р|млн)(?![а-яa-z])/)))price=Math.round(parseFloat(m[1].replace(',','.'))*(m[2]==='млн'?1e6:1e3));
   else{const re=/(\d{1,3}(?: \d{3})+|\d{3,9})(?!\d)(?! ?(гб|gb|год|лет|мес|дн|шт|гц))/;if((m=t.match(re)))price=parseInt(m[1].replace(/ /g,''),10)}
-  if(price&&price>0)return{k:'offer',price,urgent:/(сегодня|сейчас|налич)/.test(t)};
+  if(price!==null&&price>=0)return{k:'offer',price,urgent:/(сегодня|сейчас|налич)/.test(t)};
   if(/^(да[, ]+)?(согласен|согласна|беру|по рукам|договорились|идет|забираю|покупаю|устраивает)/.test(t))return{k:'accept'};
   let best=null,score=0;
   D.questions.forEach(q=>{let s=0;q.keys.forEach(k=>{if(t.includes(k))s+=k.length});if(s>score){score=s;best=q}});
@@ -999,7 +1020,7 @@ const Biz={
  divest(){const v=Math.floor(S.invest.dep);if(v<=0)return;S.invest.dep=0;S.cash+=v;UI.toast('Вклад снят: '+U.money(v))},
  stocks:{NVG:['Новоград-Энерго',.015],TEH:['ТехноХолдинг',.04],RTL:['РитейлСтарт',.09]},
  buyStock(s,q){q=+q;const c=Math.ceil(S.invest.px[s]*q*1.01);if(G.funds()<c)return UI.toast('Недостаточно денег');G.pay(c,'inv');const I=S.invest;I.avg=I.avg||{};const old=I.qty[s]||0;I.avg[s]=((I.avg[s]||0)*old+c)/(old+q);I.qty[s]=old+q},
- sellStock(s){const I=S.invest,q=I.qty[s]||0;if(!q)return;const v=Math.floor(I.px[s]*q*.99),gain=Math.round(v-(I.avg&&I.avg[s]||0)*q);S.cash+=v;I.qty[s]=0;G.stat('investProfit',gain);UI.toast((gain>=0?'Доход +':'Убыток ')+U.money(gain))},
+ sellStock(s){const I=S.invest,q=I.qty[s]||0;if(!q)return;const v=Math.floor(I.px[s]*q*.99),gain=Math.round(v-(I.avg&&I.avg[s]||0)*q);S.cash+=v;S.ledger.income=(S.ledger.income||0)+gain;I.qty[s]=0;G.stat('investProfit',gain);UI.toast((gain>=0?'Доход +':'Убыток ')+U.money(gain))},
  payTax(){const v=Math.ceil(S.taxDue);if(!v)return;if(G.funds()<v)return UI.toast('Недостаточно денег');G.pay(v,'tax');S.taxDue=0;UI.toast('Налог уплачен')},
  /* поставщики и заказы */
  batch(sup,disc){
@@ -1154,7 +1175,7 @@ const World={
   S.loans.slice().forEach(l=>{const v=Math.min(l.pay,l.left);G.pay(v,'interest');l.left-=v;if(l.left<=0){S.loans=S.loans.filter(x=>x!==l);G.stat('loansPaid');notes.push('Кредит погашен!')}});
   if(S.cash<0)G.pay(Math.ceil(-S.cash*.005),'interest');
   if(S.bank>0)G.earn(S.bank*.0002,'income');
-  if(S.invest.dep>0){const g=S.invest.dep*.0007;S.invest.dep+=g;G.stat('investProfit',Math.round(g))}
+  if(S.invest.dep>0){const g=S.invest.dep*.0007;S.invest.dep+=g;S.ledger.income=(S.ledger.income||0)+g;G.stat('investProfit',Math.round(g))}
   for(const k in Biz.stocks){const v=Biz.stocks[k][1],I=S.invest;I.px[k]=Math.max(5,+(I.px[k]*(1+U.rnd(-v,v)+v*.022)).toFixed(1));I.hist[k].push(I.px[k]);if(I.hist[k].length>30)I.hist[k].shift()}
   if(S.day%7===0){const rate=.1*G.mod('tax')*(1-.08*G.up('books'))*(1-Math.min(.3,.06*G.power('accountant')));const t=Math.round(Math.max(0,S.taxBase)*rate);S.taxDue+=t;S.taxBase=0;if(t)notes.push('Начислен налог: '+U.money(t));if(S.taxDue&&G.funds()>=S.taxDue)Biz.payTax()}
   else if(S.taxDue>0)S.taxDue=Math.ceil(S.taxDue*1.01);
@@ -1173,7 +1194,7 @@ const World={
   if(S.level>=4&&S.orders.length<(G.has('office')?4:2)&&U.chance(.4))Biz.newOrder();
   /* отчёт дня */
   const L=S.ledger,exp=L.rent+L.salary+L.tax+L.interest+L.repair+L.other;
-  const profit=Math.round(L.rev+L.income-L.cogs-exp+L.repair);
+  const profit=Math.round(L.rev+L.income-L.cogs-exp);
   S.reports.unshift(Object.assign({d:S.day,profit},L));S.reports.length=Math.min(S.reports.length,60);
   S.ledger=newLedger();S.day++;S.time=G.dayMinutes();
   S.mods=S.mods.filter(m=>m.until>S.day);
