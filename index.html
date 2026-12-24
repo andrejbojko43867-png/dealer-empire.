@@ -1426,7 +1426,7 @@ Screens.main=()=>{
  if(tl&&S.tut<3)target=S.tut===1&&S.chats['s'+tl.id]?['chat','s'+tl.id]:['listing',tl.id];
  else if(S.tut===3&&ti)target=['item',ti.id];
  else if(S.tut===4)target=['chats',''];
- let h='';
+ let h='<div class="card gold"><div class="between"><b class="goldt">🎁 Подарки и промокоды</b>'+V.btn('Открыть','go','rewards','','sm pri')+'</div><div class="mut" style="margin-top:5px">Заберите стартовый набор и активируйте бонусы Новограда.</div></div>';
  if(!done)h+=`<div class="card gold"><div class="between"><b class="goldt">🎓 Обучение · шаг ${S.tut+1}/5</b>${V.btn('Пропустить','skipTut','','','sm')}</div><p style="margin:6px 0 8px">${S.tut===0&&!tl?'Найдите на рынке устройство дешевле оценки, купите и перепродайте с прибылью.':steps[S.tut]}</p>${V.btn('Перейти →','go',target[0],target[1],'pri wide')}</div>`;
  if(S.choice!=null){const a=D.choiceSrc[S.choice].split('|');h+=`<div class="card gold"><b class="goldt">⚡ ${a[0]}</b><p style="margin:4px 0 8px">${a[1]}</p><div class="grid2">${V.btn(a[2],'choose','a','','pri')}${V.btn(a[7],'choose','b')}</div></div>`}
  const rep=S.reports[0];
