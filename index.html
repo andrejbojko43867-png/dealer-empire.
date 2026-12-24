@@ -120,8 +120,8 @@ textarea{min-height:110px;font-size:12px}
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='1.4.1', SAVE_VERSION=2;
-const CHANGELOG=[['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='1.5.0', SAVE_VERSION=2;
+const CHANGELOG=[['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -1863,23 +1863,37 @@ window.addEventListener('beforeunload',()=>Save.write());
 const Cloud = {
  url:'https://llfwaaairzkebnatkvim.supabase.co',
  key:'sb_publishable_CO8Br9dqo_WgpQ1o_e2vtw_-BAz8wuU',
- client:null, session:null, me:null, profile:null,
+ client:null, session:null, me:null, profile:null, ready:false,
  cache:{}, loading:{},
  async init(){
-  if(!window.supabase||!window.supabase.createClient)return;
-  this.client=window.supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  const {data}=await this.client.auth.getSession();
-  this.session=data.session;
-  if(this.session)await this.refreshMe().catch(e=>console.warn('Cloud profile:',e.message));
-  this.client.auth.onAuthStateChange((_event,session)=>{
-   this.session=session;
-   setTimeout(async()=>{
-    if(session)await this.refreshMe().catch(e=>console.warn(e));
-    else{this.me=null;this.profile=null}
-    if(Title.on)Title.show();
-    if(UI.route.name==='admin')UI.render();
-   },0);
-  });
+  try{
+   if(!window.supabase||!window.supabase.createClient){
+    console.error('Supabase Auth library unavailable');
+    return;
+   }
+   this.client=window.supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+   const {data,error}=await this.client.auth.getSession();
+   if(error)throw error;
+   this.session=data.session;
+   if(this.session)await this.refreshMe();
+   this.client.auth.onAuthStateChange((_event,session)=>{
+    this.session=session;
+    setTimeout(async()=>{
+     if(session){
+      try{await this.refreshMe()}catch(e){this.me=null;this.profile=null;console.warn('Cloud profile:',e.message)}
+     }else{this.me=null;this.profile=null}
+     if(Title.on)Title.show();
+     else if(!session)Title.show();
+     if(UI.route.name==='admin')UI.render();
+    },0);
+   });
+  }catch(e){
+   this.session=null;this.me=null;this.profile=null;
+   console.error('Auth initialization failed:',e);
+  }finally{
+   this.ready=true;
+   if(Title.on)Title.show();
+  }
  },
  async api(path,body=null,method='GET'){
   if(!this.session)throw new Error('Сначала войдите в аккаунт');
@@ -1924,7 +1938,8 @@ const Cloud = {
  async signOut(){
   if(this.client)await this.client.auth.signOut();
   this.session=null;this.me=null;this.profile=null;this.cache={};
-  if(Title.on)Title.show();else{UI.go('main');UI.toast('Вы вышли из аккаунта')}
+  Title.show();
+  UI.toast('Вы вышли из аккаунта. Для продолжения войдите снова.');
  },
  async pushSave(){
   if(!this.session)return UI.toast('Войдите в аккаунт для облачного сохранения');
@@ -1959,7 +1974,7 @@ const Cloud = {
   if(UI.route.name==='admin'&&(UI.f.tab||'overview')===tab)UI.render();
  },
  titlePanel(){
-  if(!this.client)return '<div class="card" style="width:min(100%,360px);margin-top:14px"><b>ОБЛАЧНЫЕ СЕРВИСЫ</b><p class="mut">Не удалось загрузить библиотеку авторизации. Игра доступна офлайн.</p></div>';
+  if(!this.client)return '<div class="card" style="width:min(100%,360px);margin-top:14px"><b>АВТОРИЗАЦИЯ ОБЯЗАТЕЛЬНА</b><p class="mut">Не удалось подключить сервис регистрации. Игровой процесс заблокирован. Проверьте интернет и перезагрузите страницу.</p><button class="btn pri wide" onclick="location.reload()">Повторить подключение</button></div>';
   if(this.session){
    const p=this.profile||{};
    return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><div class="between"><b class="goldt">ОБЛАЧНЫЙ АККАУНТ</b><span class="tag g">Подключён</span></div><div style="margin-top:6px"><b>'+U.clean(this.session.user.email||'Аккаунт')+'</b></div><div class="mut">Роль: '+U.clean(p.role||'PLAYER')+' · '+U.clean(p.nickname||'Игрок')+'</div><div class="grid2" style="margin-top:9px"><button class="btn pri" data-a="cloudSync">Синхронизация</button><button class="btn" data-a="cloudPush">Сохранить в облако</button></div><div class="grid2" style="margin-top:7px">'+(p.role&&p.role!=='PLAYER'?'<button class="btn" data-a="go" data-v="admin">Админ-панель</button>':'<span class="mut">Права администратора не назначены</span>')+'<button class="btn no" data-a="cloudLogout">Выйти</button></div></div>';
@@ -1968,7 +1983,29 @@ const Cloud = {
  }
 };
 const _titleShow=Title.show.bind(Title);
-Title.show=function(){_titleShow();const el=UI.$('screen');el.insertAdjacentHTML('beforeend',Cloud.titlePanel())};
+Title.show=function(){
+ _titleShow();
+ const el=UI.$('screen');
+ if(!Cloud.session||!Cloud.profile||Cloud.profile.is_banned){
+  el.querySelectorAll('[data-a="cont"],[data-a="newMenu"]').forEach(x=>x.remove());
+  const note=document.createElement('p');
+  note.className='mut';
+  note.style.cssText='max-width:340px;text-align:center;margin:10px auto 0';
+  note.textContent='Доступ к игре открывается только после регистрации и входа в аккаунт.';
+  el.appendChild(note);
+ }
+ el.insertAdjacentHTML('beforeend',Cloud.titlePanel());
+};
+const _titleHide=Title.hide.bind(Title);
+Title.hide=function(){
+ if(!Cloud.session||!Cloud.profile||Cloud.profile.is_banned){
+  this.show();
+  UI.toast(!Cloud.client?'Сервис авторизации недоступен. Игра заблокирована.':!Cloud.session?'Сначала зарегистрируйтесь или войдите в аккаунт.':'Профиль не подтверждён сервером или аккаунт заблокирован.');
+  return false;
+ }
+ _titleHide();
+ return true;
+};
 A.cloudSignIn=()=>Cloud.signIn();
 A.cloudSignUp=()=>Cloud.signUp();
 A.cloudLogout=()=>Cloud.signOut();
@@ -2039,7 +2076,7 @@ A.cloudSearchPlayers=()=>{UI.f.adminSearch=UI.val('cloudPlayerSearch');Cloud.cac
 /* Серверная активация промокодов: локальный режим сохраняет прежнюю совместимость. */
 const _localPromoRedeem=Promo.redeem.bind(Promo);
 Promo.redeem=async raw=>{
- if(!Cloud.session)return _localPromoRedeem(raw);
+ if(!Cloud.session)return UI.toast('Для активации промокодов войдите в аккаунт.');
  try{
   const result=await Cloud.api('promo/redeem',{code:String(raw||'').trim().toUpperCase()},'POST');
   const money=Number(result.money||0),xp=Number(result.xp||0);
