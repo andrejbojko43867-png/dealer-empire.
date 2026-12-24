@@ -100,12 +100,29 @@ textarea{min-height:110px;font-size:12px}
 @keyframes loading{to{width:100%}}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rotate{display:flex;z-index:90}}
+
+/* Developer channel banner */
+#devChannelBanner{position:relative;flex:none;margin:0 9px 7px;padding:1px;border-radius:14px;overflow:hidden;background:linear-gradient(110deg,#26a5e8,#8c5bff,#f3bd55,#27d6a0,#26a5e8);background-size:300% 100%;animation:devGradient 7s linear infinite;box-shadow:0 0 16px #398ee833}
+#devChannelBanner:before{content:"";position:absolute;inset:-80% -30%;background:linear-gradient(105deg,transparent 42%,#ffffff66 49%,transparent 56%);transform:translateX(-70%) rotate(8deg);animation:devShine 4.5s ease-in-out infinite;pointer-events:none}
+#devChannelBanner a{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:13px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#111827ed,#17132bed);min-height:57px}
+#devChannelBanner .dev-icon{width:37px;height:37px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#29b6f6,#7865ff);box-shadow:0 0 15px #398ee866;font-size:19px;animation:devPulse 2.4s ease-in-out infinite}
+#devChannelBanner .dev-copy{flex:1;min-width:0}
+#devChannelBanner .dev-title{font-size:11px;font-weight:950;letter-spacing:.11em;background:linear-gradient(90deg,#fff,#a9dcff,#e2c2ff,#fff);background-size:220% auto;color:transparent;background-clip:text;-webkit-background-clip:text;animation:devText 4s linear infinite}
+#devChannelBanner .dev-sub{font-size:10px;color:#c2c9dc;line-height:1.3;margin-top:2px}
+#devChannelBanner .dev-cta{flex:none;padding:7px 9px;border-radius:10px;background:linear-gradient(110deg,#249fe0,#7564ec,#249fe0);background-size:200% 100%;font-size:10px;font-weight:900;letter-spacing:.04em;box-shadow:0 3px 12px #397ce955;animation:devGradient 4s linear infinite}
+@keyframes devGradient{to{background-position:300% 0}}
+@keyframes devText{to{background-position:220% center}}
+@keyframes devShine{0%,55%{transform:translateX(-80%) rotate(8deg)}85%,100%{transform:translateX(80%) rotate(8deg)}}
+@keyframes devPulse{50%{transform:scale(1.07);filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){#devChannelBanner,#devChannelBanner:before,#devChannelBanner .dev-icon,#devChannelBanner .dev-title,#devChannelBanner .dev-cta{animation:none}}
+@media(max-width:360px){#devChannelBanner{margin-left:6px;margin-right:6px}#devChannelBanner a{gap:7px;padding:7px}#devChannelBanner .dev-sub{font-size:9px}#devChannelBanner .dev-cta{font-size:9px;padding:7px}}
 </style>
 </head>
 <body data-theme="gold">
 <div id="app">
 <header id="hdr"></header>
 <main id="view"></main>
+<div id="devChannelBanner"><a href="https://t.me/DEALEREMPIRE" target="_blank" rel="noopener noreferrer" aria-label="Открыть Telegram-канал разработчика DEALER EMPIRE"><span class="dev-icon" aria-hidden="true">✦</span><span class="dev-copy"><span class="dev-title">КАНАЛ РАЗРАБОТЧИКА · DEALER EMPIRE</span><span class="dev-sub">Новости, развитие проекта и новые обновления — следи за игрой!</span></span><span class="dev-cta">ПОДПИСАТЬСЯ ↗</span></a></div>
 <nav id="nav"></nav>
 </div>
 <div id="modal"><div id="sheet"></div></div>
