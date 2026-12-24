@@ -404,7 +404,17 @@ function newLedger(){return{rev:0,cogs:0,buys:0,rent:0,salary:0,tax:0,interest:0
 
 /* ---------- Save: версии, контрольная сумма, резервные копии ---------- */
 const Save={
- KEY:'dealer_empire_save',mem:{},ok:true,timer:null,notice:'',
+ userId:null,get KEY(){return this.userId?'dealer_empire_save_'+this.userId:'dealer_empire_save'},mem:{},ok:true,timer:null,notice:'',
+ activateAccount(id){
+  id=String(id||'');if(!id)return null;if(this.userId===id)return S;
+  const legacy=this.get('dealer_empire_save'),claimed=this.get('dealer_empire_legacy_claimed')==='1';
+  this.userId=id;const scoped=this.get(this.KEY);
+  if(scoped){try{S=this.unpack(scoped)}catch(e){this.notice='Локальное сохранение профиля повреждено: '+e.message;S=null}}
+  else if(!claimed&&legacy){try{S=this.unpack(legacy);this.write();this.set('dealer_empire_legacy_claimed','1');this.notice='Старое сохранение перенесено в профиль первого аккаунта.'}catch(e){this.set('dealer_empire_legacy_claimed','1');S=null}}
+  else S=null;
+  return S;
+ },
+ deactivateAccount(){this.userId=null;S=null;},
  MIGRATIONS:{1:d=>{if(typeof d.giftClaimed!=='boolean')d.giftClaimed=false;if(!Array.isArray(d.promoUsed))d.promoUsed=[];if(!Array.isArray(d.promoHistory))d.promoHistory=[]}},
  get(k){try{return localStorage.getItem(k)}catch(e){this.ok=false;return this.mem[k]||null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){this.ok=false;this.mem[k]=v}},
@@ -1875,13 +1885,13 @@ const Cloud = {
    const {data,error}=await this.client.auth.getSession();
    if(error)throw error;
    this.session=data.session;
-   if(this.session)await this.refreshMe();
+   if(this.session){Save.activateAccount(this.session.user.id);await this.refreshMe();}
    this.client.auth.onAuthStateChange((_event,session)=>{
     this.session=session;
     setTimeout(async()=>{
      if(session){
-      try{await this.refreshMe()}catch(e){this.me=null;this.profile=null;console.warn('Cloud profile:',e.message)}
-     }else{this.me=null;this.profile=null}
+      try{Save.activateAccount(session.user.id);await this.refreshMe()}catch(e){this.me=null;this.profile=null;console.warn('Cloud profile:',e.message)}
+     }else{Save.deactivateAccount();this.me=null;this.profile=null}
      if(Title.on)Title.show();
      else if(!session)Title.show();
      if(UI.route.name==='admin')UI.render();
@@ -1909,11 +1919,8 @@ const Cloud = {
   if(!this.session)return null;
   const data=await this.api('me');
   this.me=data;this.profile=data.profile;
-  if(S&&data.wallet){
-   S.cash=Math.max(0,Number(data.wallet.balance)||0);
-   S.bank=Math.max(0,Number(data.wallet.bank_balance)||0);
-   Save.write();
-  }
+  // Server wallet is an administrative ledger, not the live game wallet yet.
+  // Do not overwrite local career balances during profile refresh.
   return data;
  },
  async signIn(){
@@ -1937,7 +1944,9 @@ const Cloud = {
   if(Title.on)Title.show();
  },
  async signOut(){
+  if(S)Save.write();
   if(this.client)await this.client.auth.signOut();
+  Save.deactivateAccount();
   this.session=null;this.me=null;this.profile=null;this.cache={};
   Title.show();
   UI.toast('Вы вышли из аккаунта. Для продолжения войдите снова.');
@@ -1954,7 +1963,7 @@ const Cloud = {
    const data=await this.refreshMe();
    if(data.save&&data.save.payload){
     UI.confirm('Найдено облачное сохранение от '+new Date(data.save.updated_at).toLocaleString('ru-RU')+'. Заменить текущую карьеру облачной копией?',()=>{
-     try{S=data.save.payload;if(data.wallet){S.cash=Math.max(0,Number(data.wallet.balance)||0);S.bank=Math.max(0,Number(data.wallet.bank_balance)||0)}Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
+     try{S=data.save.payload;Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
     });
    }else if(S){
     await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');
