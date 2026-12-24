@@ -120,8 +120,8 @@ textarea{min-height:110px;font-size:12px}
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='1.3.0', SAVE_VERSION=2;
-const CHANGELOG=[['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='1.4.0', SAVE_VERSION=2;
+const CHANGELOG=[['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -1855,6 +1855,196 @@ window.addEventListener('beforeunload',()=>Save.write());
 
 
 
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- DEALER EMPIRE CLOUD / server-backed administration ---------- */
+const Cloud = {
+ url:'https://llfwaaairzkebnatkvim.supabase.co',
+ key:'sb_publishable_CO8Br9dqo_WgpQ1o_e2vtw_-BAz8wuU',
+ client:null, session:null, me:null, profile:null,
+ cache:{}, loading:{},
+ async init(){
+  if(!window.supabase||!window.supabase.createClient)return;
+  this.client=window.supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const {data}=await this.client.auth.getSession();
+  this.session=data.session;
+  if(this.session)await this.refreshMe().catch(e=>console.warn('Cloud profile:',e.message));
+  this.client.auth.onAuthStateChange((_event,session)=>{
+   this.session=session;
+   setTimeout(async()=>{
+    if(session)await this.refreshMe().catch(e=>console.warn(e));
+    else{this.me=null;this.profile=null}
+    if(Title.on)Title.show();
+    if(UI.route.name==='admin')UI.render();
+   },0);
+  });
+ },
+ async api(path,body=null,method='GET'){
+  if(!this.session)throw new Error('Сначала войдите в аккаунт');
+  const response=await fetch(this.url+'/functions/v1/dealer-api/'+path,{
+   method,headers:{'apikey':this.key,'Authorization':'Bearer '+this.session.access_token,'Content-Type':'application/json'},
+   body:body===null?undefined:JSON.stringify(body)
+  });
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok||data.ok===false)throw new Error(data.error||('HTTP '+response.status));
+  return data;
+ },
+ async refreshMe(){
+  if(!this.session)return null;
+  const data=await this.api('me');
+  this.me=data;this.profile=data.profile;
+  return data;
+ },
+ async signIn(){
+  if(!this.client)return UI.toast('Сервис авторизации пока недоступен. Проверьте интернет.');
+  const email=UI.val('cloudEmail').trim(),password=UI.val('cloudPassword');
+  if(!email||!password)return UI.toast('Введите почту и пароль');
+  const {error}=await this.client.auth.signInWithPassword({email,password});
+  if(error)return UI.toast('Ошибка входа: '+error.message);
+  await this.refreshMe();UI.toast('Вход выполнен');
+  if(Title.on)Title.show();
+ },
+ async signUp(){
+  if(!this.client)return UI.toast('Сервис авторизации пока недоступен. Проверьте интернет.');
+  const email=UI.val('cloudEmail').trim(),password=UI.val('cloudPassword'),nickname=UI.val('cloudNick').trim().slice(0,32)||'Игрок';
+  if(!email||password.length<8)return UI.toast('Укажите почту и пароль минимум из 8 символов');
+  const {data,error}=await this.client.auth.signUp({email,password,options:{data:{nickname}}});
+  if(error)return UI.toast('Ошибка регистрации: '+error.message);
+  if(data.session){this.session=data.session;await this.refreshMe();UI.toast('Аккаунт создан')}
+  else UI.toast('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.');
+  if(Title.on)Title.show();
+ },
+ async signOut(){
+  if(this.client)await this.client.auth.signOut();
+  this.session=null;this.me=null;this.profile=null;this.cache={};
+  if(Title.on)Title.show();else{UI.go('main');UI.toast('Вы вышли из аккаунта')}
+ },
+ async pushSave(){
+  if(!this.session)return UI.toast('Войдите в аккаунт для облачного сохранения');
+  if(!S)return UI.toast('Сначала начните карьеру');
+  try{await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');UI.toast('Облачное сохранение обновлено')}
+  catch(e){UI.toast('Ошибка облачного сохранения: '+e.message)}
+ },
+ async sync(){
+  if(!this.session)return UI.toast('Сначала войдите в аккаунт');
+  try{
+   const data=await this.refreshMe();
+   if(data.save&&data.save.payload){
+    UI.confirm('Найдено облачное сохранение от '+new Date(data.save.updated_at).toLocaleString('ru-RU')+'. Заменить текущую карьеру облачной копией?',()=>{
+     try{S=data.save.payload;Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
+    });
+   }else if(S){
+    await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');
+    UI.toast('Локальная карьера отправлена в облако');
+   }else UI.toast('Облачного сохранения пока нет');
+  }catch(e){UI.toast('Синхронизация не выполнена: '+e.message)}
+ },
+ async loadAdmin(tab){
+  if(this.loading[tab])return;
+  this.loading[tab]=true;
+  try{
+   if(tab==='overview')this.cache.stats=await this.api('admin/stats');
+   if(tab==='players')this.cache.players=await this.api('admin/players?q='+encodeURIComponent(UI.f.adminSearch||''));
+   if(tab==='promos')this.cache.promos=await this.api('admin/promos');
+   this.cache.error=null;
+  }catch(e){this.cache.error=e.message}
+  this.loading[tab]=false;
+  if(UI.route.name==='admin'&&(UI.f.tab||'overview')===tab)UI.render();
+ },
+ titlePanel(){
+  if(!this.client)return '<div class="card" style="width:min(100%,360px);margin-top:14px"><b>ОБЛАЧНЫЕ СЕРВИСЫ</b><p class="mut">Не удалось загрузить библиотеку авторизации. Игра доступна офлайн.</p></div>';
+  if(this.session){
+   const p=this.profile||{};
+   return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><div class="between"><b class="goldt">ОБЛАЧНЫЙ АККАУНТ</b><span class="tag g">Подключён</span></div><div style="margin-top:6px"><b>'+U.clean(this.session.user.email||'Аккаунт')+'</b></div><div class="mut">Роль: '+U.clean(p.role||'PLAYER')+' · '+U.clean(p.nickname||'Игрок')+'</div><div class="grid2" style="margin-top:9px"><button class="btn pri" data-a="cloudSync">Синхронизация</button><button class="btn" data-a="cloudPush">Сохранить в облако</button></div><div class="grid2" style="margin-top:7px">'+(p.role&&p.role!=='PLAYER'?'<button class="btn" data-a="go" data-v="admin">Админ-панель</button>':'<span class="mut">Права администратора не назначены</span>')+'<button class="btn no" data-a="cloudLogout">Выйти</button></div></div>';
+  }
+  return '<div class="card" style="width:min(100%,360px);margin-top:14px;text-align:left"><div class="between"><b class="goldt">АККАУНТ DEALER EMPIRE</b><span class="tag">Онлайн</span></div><p class="mut" style="margin:5px 0 8px">Регистрация нужна для облачного профиля и глобальной игры.</p><input id="cloudNick" maxlength="32" placeholder="Игровой ник" style="margin-bottom:7px"><input id="cloudEmail" type="email" autocomplete="email" placeholder="Электронная почта" style="margin-bottom:7px"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Пароль (минимум 8 символов)"><div class="grid2" style="margin-top:8px"><button class="btn pri" data-a="cloudSignIn">Войти</button><button class="btn" data-a="cloudSignUp">Регистрация</button></div><p class="mut" style="margin-top:7px">Если регистрация требует подтверждения, проверьте почту. Пароль хранится в Supabase Auth, а не в сохранении игры.</p></div>';
+ }
+};
+const _titleShow=Title.show.bind(Title);
+Title.show=function(){_titleShow();const el=UI.$('screen');el.insertAdjacentHTML('beforeend',Cloud.titlePanel())};
+A.cloudSignIn=()=>Cloud.signIn();
+A.cloudSignUp=()=>Cloud.signUp();
+A.cloudLogout=()=>Cloud.signOut();
+A.cloudPush=()=>Cloud.pushSave();
+A.cloudSync=()=>Cloud.sync();
+A.cloudAdminTab=v=>{UI.f.tab=v;Cloud.loadAdmin(v)};
+A.cloudSelectPlayer=id=>{UI.f.adminTarget=id;UI.render()};
+A.cloudPlayerAction=async action=>{
+ const id=UI.f.adminTarget;if(!id)return UI.toast('Выберите игрока');
+ const amount=Number(UI.val('cloudAdminAmount'));
+ const body={user_id:id,action,amount,reason:UI.val('cloudBanReason')};
+ if(action==='set_role')body.role=UI.val('cloudRole');
+ try{await Cloud.api('admin/player-action',body,'POST');UI.toast('Действие выполнено');Cloud.cache.players=null;Cloud.loadAdmin('players')}
+ catch(e){UI.toast('Ошибка: '+e.message)}
+};
+A.cloudPromoCreate=async()=>{
+ const b={action:'create',code:UI.val('cloudPromoCode'),description:UI.val('cloudPromoDesc'),reward_money:Number(UI.val('cloudPromoMoney')),reward_xp:Number(UI.val('cloudPromoXp')),total_uses:UI.val('cloudPromoTotal')===''?null:Number(UI.val('cloudPromoTotal')),per_player_limit:Number(UI.val('cloudPromoPerPlayer'))||1,starts_at:UI.val('cloudPromoStart')?new Date(UI.val('cloudPromoStart')).toISOString():null,ends_at:UI.val('cloudPromoEnd')?new Date(UI.val('cloudPromoEnd')).toISOString():null,enabled:true,reward_items:[]};
+ try{await Cloud.api('admin/promos',b,'POST');UI.toast('Глобальный промокод создан');Cloud.cache.promos=null;Cloud.loadAdmin('promos')}
+ catch(e){UI.toast('Не удалось создать промокод: '+e.message)}
+};
+A.cloudPromoToggle=async id=>{
+ const p=(Cloud.cache.promos?.promos||[]).find(x=>x.id===id);if(!p)return;
+ try{await Cloud.api('admin/promos',{action:'toggle',id,enabled:!p.enabled},'POST');Cloud.cache.promos=null;Cloud.loadAdmin('promos')}
+ catch(e){UI.toast(e.message)}
+};
+A.cloudPromoDelete=id=>UI.confirm('Удалить глобальный промокод?',async()=>{
+ try{await Cloud.api('admin/promos',{action:'delete',id},'POST');Cloud.cache.promos=null;Cloud.loadAdmin('promos')}
+ catch(e){UI.toast(e.message)}
+});
+A.cloudAnnouncement=async()=>{
+ const body={title:UI.val('cloudNewsTitle'),body:UI.val('cloudNewsBody'),pinned:UI.$('cloudNewsPinned')?.checked||false};
+ try{await Cloud.api('admin/announcement',body,'POST');UI.toast('Объявление опубликовано для игроков');UI.$('cloudNewsTitle').value='';UI.$('cloudNewsBody').value=''}
+ catch(e){UI.toast('Ошибка публикации: '+e.message)}
+};
+C.adminSearch=v=>{UI.f.adminSearch=v;Cloud.loadAdmin('players')};
+A.go=(v,w)=>{
+ if(v==='admin'&&(!Cloud.profile||!['OWNER','ADMIN','MODERATOR'].includes(Cloud.profile.role))){UI.toast('Глобальная админ-панель доступна только персоналу');return}
+ UI.closeSheet();if(['main','market','chats','stock','more'].includes(v))UI.stack=[];else if(UI.route.name!==v||UI.route.arg!==w)UI.stack.push(UI.route);
+ UI.route={name:v,arg:w===''?undefined:v==='chat'?w:+w||w};UI.f.n=20;UI.f.tab='';UI.render();
+};
+Screens.admin=()=>{
+ if(!Cloud.session)return '<div class="card gold"><h3>Глобальная админ-панель</h3><p class="mut">Для входа в панель требуется аккаунт DEALER EMPIRE с серверной ролью OWNER, ADMIN или MODERATOR.</p>'+V.btn('К экрану входа','title','','','pri wide')+'</div>';
+ if(!Cloud.profile||!['OWNER','ADMIN','MODERATOR'].includes(Cloud.profile.role))return '<div class="card"><h3>Доступ запрещён</h3><p class="mut">Текущая роль: '+U.clean(Cloud.profile?.role||'PLAYER')+'. Права OWNER будут назначены владельцу отдельно после регистрации.</p>'+V.btn('Назад','back','','','wide')+'</div>';
+ const tab=UI.f.tab||'overview',tabs=[['overview','Обзор'],['players','Игроки'],['promos','Промокоды'],['events','Новости']];
+ let h='<div class="card gold"><div class="between"><div><b class="goldt">DEALER EMPIRE · SERVER CONTROL</b><div class="mut">'+U.clean(Cloud.profile.nickname)+' · '+U.clean(Cloud.profile.role)+'</div></div><span class="tag g">СЕРВЕР</span></div><p class="mut" style="margin-top:6px">Все изменения выполняются через проверку серверных прав и записываются в журнал.</p></div><div class="tabs">'+tabs.map(([k,n])=>V.btn(n,'cloudAdminTab',k,'','sm'+(tab===k?' on':''))).join('')+'</div>';
+ if(!Cloud.cache[tab]&&!Cloud.loading[tab])Cloud.loadAdmin(tab);
+ if(Cloud.loading[tab])h+='<div class="card">Загрузка серверных данных…</div>';
+ if(Cloud.cache.error)h+='<div class="card"><span class="red">Ошибка: '+U.clean(Cloud.cache.error)+'</span></div>';
+ if(tab==='overview'&&Cloud.cache.stats){
+  const s=Cloud.cache.stats.stats||{};
+  h+='<div class="grid2">'+V.stat('Игроки',s.players||0)+V.stat('Денежная масса',U.money(s.money_supply||0),'goldt')+V.stat('Промокоды',s.promo_codes||0)+V.stat('Операции (выборка)',s.sampled_transactions||0)+'</div><h2>Последние действия</h2>'+((Cloud.cache.stats.recent_actions||[]).map(x=>'<div class="card"><b>'+U.clean(x.action)+'</b><div class="mut">'+new Date(x.created_at).toLocaleString('ru-RU')+'</div></div>').join('')||'<p class="mut">Операций пока нет.</p>');
+ }
+ if(tab==='players'){
+  h+='<h2>Поиск игроков</h2><div class="row"><input id="cloudPlayerSearch" placeholder="Ник игрока" value="'+U.clean(UI.f.adminSearch||'')+'"><button class="btn pri" data-a="cloudSearchPlayers">Найти</button></div>';
+  const list=Cloud.cache.players?.players||[];
+  h+=list.map(p=>'<div class="card"><div class="between"><div class="grow"><b>'+U.clean(p.nickname)+'</b><div class="mut">'+p.user_id+'</div><div class="mut">Ур. '+p.level+' · XP '+p.xp+' · '+U.clean(p.role)+' · '+(p.is_banned?'ЗАБЛОКИРОВАН':'Активен')+'</div><div class="mut">Баланс сервера: '+U.money(p.wallet?.balance||0)+'</div></div>'+V.btn(UI.f.adminTarget===p.user_id?'Выбран':'Открыть','cloudSelectPlayer',p.user_id,'','sm'+(UI.f.adminTarget===p.user_id?' pri':''))+'</div></div>').join('')||'<p class="mut">Игроки не найдены.</p>';
+  const selected=list.find(p=>p.user_id===UI.f.adminTarget);
+  if(selected)h+='<h2>Управление: '+U.clean(selected.nickname)+'</h2><div class="card"><label class="mut">Сумма для баланса, ₽</label><input id="cloudAdminAmount" type="number" value="10000"><div class="grid2" style="margin-top:8px">'+V.btn('Установить баланс','cloudPlayerAction','set_balance','','sm pri')+V.btn('Начислить XP','cloudPlayerAction','grant_xp','','sm')+V.btn(selected.is_banned?'Разблокировать':'Заблокировать','cloudPlayerAction',selected.is_banned?'unban':'ban','','sm no')+V.btn('Сбросить облачное сохранение','cloudPlayerAction','reset_save','','sm no')+'</div><label class="mut">Причина блокировки</label><input id="cloudBanReason" placeholder="Причина (если блокировка)"><label class="mut">Роль (только OWNER)</label><select id="cloudRole"><option>PLAYER</option><option>MODERATOR</option><option>ADMIN</option></select>'+V.btn('Изменить роль','cloudPlayerAction','set_role','','wide')+'</div>';
+ }
+ if(tab==='promos'){
+  h+='<h2>Создать глобальный промокод</h2><div class="card"><label class="mut">Код</label><input id="cloudPromoCode" maxlength="40" placeholder="KISLORODOW2027"><label class="mut">Описание</label><input id="cloudPromoDesc" maxlength="300" placeholder="Награда для игроков"><div class="grid2"><div><label class="mut">Деньги, ₽</label><input id="cloudPromoMoney" type="number" min="0" value="5000"></div><div><label class="mut">XP</label><input id="cloudPromoXp" type="number" min="0" value="100"></div><div><label class="mut">Общий лимит</label><input id="cloudPromoTotal" type="number" min="0" placeholder="Без лимита"></div><div><label class="mut">На игрока</label><input id="cloudPromoPerPlayer" type="number" min="1" value="1"></div></div><label class="mut">Начало действия</label><input id="cloudPromoStart" type="datetime-local"><label class="mut">Окончание</label><input id="cloudPromoEnd" type="datetime-local">'+V.btn('Создать промокод','cloudPromoCreate','','','pri wide')+'</div><h2>Глобальные промокоды</h2>'+((Cloud.cache.promos?.promos||[]).map(p=>'<div class="card"><div class="between"><b class="goldt">'+U.clean(p.code)+'</b><span class="tag">'+(p.enabled?'Включён':'Отключён')+'</span></div><div class="mut">'+U.clean(p.description)+'</div><div class="mut">+'+U.money(p.reward_money)+' · +'+p.reward_xp+' XP · Использовано '+p.used_count+(p.total_uses==null?' / ∞':' / '+p.total_uses)+'</div><div class="grid2" style="margin-top:8px">'+V.btn(p.enabled?'Отключить':'Включить','cloudPromoToggle',p.id,'','sm')+V.btn('Удалить','cloudPromoDelete',p.id,'','sm no')+'</div></div>').join('')||'<p class="mut">Глобальных промокодов пока нет.</p>');
+ }
+ if(tab==='events')h+='<h2>Объявление для всех игроков</h2><div class="card"><label class="mut">Заголовок</label><input id="cloudNewsTitle" maxlength="120" placeholder="Новости DEALER EMPIRE"><label class="mut">Текст</label><textarea id="cloudNewsBody" maxlength="4000" placeholder="Текст сообщения игрокам"></textarea><label class="row"><input id="cloudNewsPinned" type="checkbox" style="width:20px"><span>Закрепить объявление</span></label>'+V.btn('Опубликовать','cloudAnnouncement','','','pri wide')+'</div>';
+ h+='<div class="mut" style="text-align:center;margin:14px 0">DEALER EMPIRE SERVER · '+VERSION+'</div>';
+ return h;
+};
+A.cloudSearchPlayers=()=>{UI.f.adminSearch=UI.val('cloudPlayerSearch');Cloud.cache.players=null;Cloud.loadAdmin('players')};
+/* Серверная активация промокодов: локальный режим сохраняет прежнюю совместимость. */
+const _localPromoRedeem=Promo.redeem.bind(Promo);
+Promo.redeem=async raw=>{
+ if(!Cloud.session)return _localPromoRedeem(raw);
+ try{
+  const result=await Cloud.api('promo/redeem',{code:String(raw||'').trim().toUpperCase()},'POST');
+  const money=Number(result.money||0),xp=Number(result.xp||0);
+  if(S){G.earn(money,'income');G.xp(xp);S.promoUsed.push(String(raw||'').trim().toUpperCase());S.promoHistory.unshift({code:String(raw||'').trim().toUpperCase(),day:S.day,reward:U.money(money)+' и '+xp+' XP'});S.promoHistory=S.promoHistory.slice(0,30);Save.write()}
+  await Cloud.refreshMe();
+  UI.toast('Серверный промокод активирован: +'+U.money(money)+' и '+xp+' XP');
+  if(UI.route.name==='rewards')UI.render();
+ }catch(e){UI.toast('Промокод: '+e.message)}
+};
+Cloud.init().catch(e=>console.warn('Cloud init failed:',e));
 </script>
 </body>
 </html>
