@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#07111d">
 <meta name="author" content="By.Kislorodow">
 <title>DEALER EMPIRE: ТЕХНОБИЗНЕС</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Cpath d='M50 8 86 29v42L50 92 14 71V29z' fill='none' stroke='%23e2b453' stroke-width='6'/%3E%3Cpath d='M32 33h14c24 0 24 34 0 34H32zM58 33h14M58 67h14' fill='none' stroke='%23f6dc9a' stroke-width='6'/%3E%3C/svg%3E">
@@ -116,6 +116,64 @@ textarea{min-height:110px;font-size:12px}
 @keyframes devPulse{50%{transform:scale(1.07);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#devChannelBanner,#devChannelBanner:before,#devChannelBanner .dev-icon,#devChannelBanner .dev-title,#devChannelBanner .dev-cta{animation:none}}
 @media(max-width:360px){#devChannelBanner{margin-left:6px;margin-right:6px}#devChannelBanner a{gap:7px;padding:7px}#devChannelBanner .dev-sub{font-size:9px}#devChannelBanner .dev-cta{font-size:9px;padding:7px}}
+/* ---------- 2.0.0: NEON INDUSTRIAL DESIGN SYSTEM ---------- */
+:root{--bg:#070c14;--bg2:#0b1421;--card:#101d2c;--card2:#14253a;--line:#20374c;--txt:#edf7ff;--mut:#8ea7bd;--gold:#62d8ff;--gold2:#b8f1ff;--gold3:#287d9d;--green:#49e0a1;--red:#ff6e86;--blue:#8e9bff}
+html,body{background:#050a12;color:var(--txt)}
+body{background:radial-gradient(ellipse at 50% -10%,#142e49 0,transparent 48%),#050a12}
+#app{max-width:680px;background:linear-gradient(180deg,#0b1725 0,#08111d 34%,#070d16 100%);box-shadow:0 0 70px #0009;border-left:1px solid #142b40;border-right:1px solid #142b40}
+header{background:rgba(7,15,25,.94);border-bottom:1px solid #23435b;box-shadow:0 8px 26px #0003;backdrop-filter:blur(16px)}
+.htitle{letter-spacing:.08em;text-shadow:0 0 18px #62d8ff33}
+.chip{background:linear-gradient(145deg,#13263a,#0d1a2a);border:1px solid #23445d;border-radius:12px;box-shadow:inset 0 1px #ffffff08}
+.chip b{color:#f0fbff}
+main{padding:14px 13px calc(28px + var(--sab));scrollbar-width:thin;scrollbar-color:#2a526c transparent}
+nav{background:rgba(6,13,22,.97);border-top:1px solid #23435b;box-shadow:0 -10px 28px #0005;backdrop-filter:blur(16px)}
+nav button{font-weight:650;letter-spacing:.01em;padding:9px 0 7px}
+nav button.on{color:#72e0ff;text-shadow:0 0 16px #62d8ff77}
+nav button.on:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,transparent,#62d8ff,transparent)}
+h2{color:#79ddff;letter-spacing:.13em;font-size:12px;margin:21px 0 10px}
+h3{letter-spacing:.01em}
+.card{background:linear-gradient(145deg,rgba(22,42,63,.96),rgba(12,25,40,.98));border:1px solid #25445d;border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 8px 24px #0002,inset 0 1px #ffffff08}
+.card.gold{border-color:#287c9c;box-shadow:0 0 0 1px #62d8ff12,0 12px 30px #0004}
+.card:has(.league-track){border-color:#2c6682}
+.row,.between{gap:10px}
+.price{color:#c3f4ff;text-shadow:0 0 18px #62d8ff22}
+.tag{background:#10263a;border-color:#294a63;color:#a8c0d3;padding:3px 8px}
+.tag.g{color:#69edb1;border-color:#236e55;background:#0e2b26}
+.tag.r{color:#ff879b;border-color:#7c354b;background:#2c1723}
+.tag.y{color:#7ee1ff;border-color:#287d9d;background:#102b3c}
+.tag.b{color:#b0b8ff;border-color:#4b5293;background:#1a203f}
+.btn{background:linear-gradient(145deg,#18334b,#102238);border:1px solid #2b506b;border-radius:13px;color:#e8f7ff;min-height:40px;box-shadow:0 3px 10px #0002;transition:transform .16s,border-color .16s,filter .16s}
+.btn:active{transform:translateY(1px) scale(.985);filter:brightness(1.15)}
+.btn.pri{background:linear-gradient(120deg,#a9f0ff,#54c9f3 52%,#5b86e8);color:#06131e;border:0;box-shadow:0 6px 20px #39bce544;font-weight:850}
+.btn.ok{border-color:#2a9b70;background:#102e2a}
+.btn.no{border-color:#854052;background:#2c1924}
+.btn.sm{border-radius:11px}
+input,select,textarea{background:#091523;border:1px solid #294860;border-radius:13px;color:#eefaff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#62d8ff;box-shadow:0 0 0 3px #62d8ff20}
+.art{background:radial-gradient(circle at 30% 20%,#284b68,#0c1a2b 75%);border:1px solid #31546c;color:#b9f1ff}
+.art.rare{border-color:#6ce4ff;box-shadow:inset 0 0 22px #42cfff35,0 0 14px #42cfff20}
+.bar{background:#07111d;border:1px solid #1c3448;height:7px}
+.bar i,.league-track i{background:linear-gradient(90deg,#398ee8,#62e0ff,#a3f3ff);box-shadow:0 0 12px #62d8ff77}
+#sheet{background:linear-gradient(180deg,#102238,#091522);border-color:#2b718e;box-shadow:0 -20px 60px #0009}
+#modal{backdrop-filter:blur(7px)}
+.toast{background:#13283d;border-color:#3986a4;color:#edfbff}
+.full{background:radial-gradient(ellipse at 50% 25%,#183b59,#07111d 72%)}
+.brand{background:linear-gradient(180deg,#e9fcff,#75e2ff 52%,#4c8ee8);-webkit-background-clip:text;background-clip:text}
+.logo{filter:drop-shadow(0 0 26px #52d8ff55)}
+.sign{color:#83e5ff}
+#devChannelBanner{box-shadow:0 0 20px #48b8ef22}
+.hero-card{background:radial-gradient(110% 100% at 100% 0,#17496a 0,#10263b 48%,#0b1b2c 100%);border-color:#3a83a4}
+.daily-amount{font-size:30px;font-weight:900;letter-spacing:-.04em;color:#d4f8ff;margin:8px 0 2px;text-shadow:0 0 22px #62d8ff44}
+.league-home{background:linear-gradient(120deg,#102a40,#12223c 65%,#1b2145)}
+.league-rank{font-size:25px;font-weight:900;color:#b8f1ff;margin-top:8px}
+.league-score{font-size:36px;font-weight:900;letter-spacing:-.04em;color:#f0fcff;margin:3px 0}
+.league-score span{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0}
+.league-track{height:8px;background:#071321;border:1px solid #2b4a61;border-radius:20px;overflow:hidden;margin-top:9px}
+.league-track i{display:block;height:100%;border-radius:20px;transition:width .4s}
+@media(min-width:700px){#app{border-radius:22px;overflow:hidden;margin:12px auto;height:calc(100% - 24px)}}
+@media(max-width:380px){main{padding-left:9px;padding-right:9px}.card{padding:11px}.chip{padding:4px 5px;font-size:9px}.chip b{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body data-theme="gold">
@@ -137,8 +195,8 @@ textarea{min-height:110px;font-size:12px}
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='1.5.6', SAVE_VERSION=2;
-const CHANGELOG=[['1.5.6','Исправлена активация сессии после входа и обновление главного меню; профиль аккаунта загружается сразу после авторизации.'],['1.5.3','Разделены локальные сохранения по аккаунтам, исправлено затирание игрового баланса при облачном обновлении профиля.'],['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='2.0.0', SAVE_VERSION=3;
+const CHANGELOG=[['2.0.0','Полный редизайн интерфейса, Дилерская лига с сезонными наградами, ежедневные бонусы и усиленная проверка облачных сохранений.'],['1.5.6','Исправлена активация сессии после входа и обновление главного меню; профиль аккаунта загружается сразу после авторизации.'],['1.5.3','Разделены локальные сохранения по аккаунтам, исправлено затирание игрового баланса при облачном обновлении профиля.'],['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -411,7 +469,7 @@ function newState(scen){
   skills:{trade:0,nego:0,repair:0,manage:0},home:'sleep',items:[],listings:[],chats:{},contacts:{},parts:{},jobs:[],
   props:[{id:1,type:'garage',district:'sleep',own:false}],staff:[],cands:[],contracts:[],orders:[],loans:[],
   invest:{dep:0,qty:{},px:{NVG:100,TEH:250,RTL:60},hist:{NVG:[100],TEH:[250],RTL:[60]}},
-  demand:{},dhist:{},mods:[],comps:[],stats:{},ach:{},quests:{},daily:[],weekly:null,news:[],reviews:[],reports:[],deals:[],collection:{},upgrades:{},pending:[],choice:null,giftClaimed:false,promoUsed:[],promoHistory:[],adminPromos:{},adminPromoUses:{},adminLog:[],
+  demand:{},dhist:{},mods:[],comps:[],stats:{},ach:{},quests:{},daily:[],weekly:null,news:[],reviews:[],reports:[],deals:[],collection:{},upgrades:{},pending:[],choice:null,giftClaimed:false,promoUsed:[],promoHistory:[],adminPromos:{},adminPromoUses:{},adminLog:[],dailyLogin:{date:'',streak:0},league:{season:1,points:0,claimed:[],sales:0,profit:0},
   ledger:newLedger(),taxBase:0,taxDue:0,theme:'gold',settings:{fx:true,vibro:true,scoutBudget:15000},tut:0,side:0};
  D.cats.forEach(c=>{s.demand[c.id]=1;s.dhist[c.id]=[1]});
  s.comps=D.compSrc.split(';').map(x=>{const a=x.split('|');return{n:a[0],style:a[1],cat:a[2],cap:+a[3],aggr:+a[4],district:a[5],shops:+a[3]>600000?2:+a[3]>300000?1:0,rev:Math.round(+a[3]*.03),bought:0,hist:[+a[3]]}});
@@ -432,7 +490,7 @@ const Save={
   return S;
  },
  deactivateAccount(){this.userId=null;S=null;},
- MIGRATIONS:{1:d=>{if(typeof d.giftClaimed!=='boolean')d.giftClaimed=false;if(!Array.isArray(d.promoUsed))d.promoUsed=[];if(!Array.isArray(d.promoHistory))d.promoHistory=[]}},
+ MIGRATIONS:{1:d=>{if(typeof d.giftClaimed!=='boolean')d.giftClaimed=false;if(!Array.isArray(d.promoUsed))d.promoUsed=[];if(!Array.isArray(d.promoHistory))d.promoHistory=[]},2:d=>{if(!d.dailyLogin||typeof d.dailyLogin!=='object')d.dailyLogin={date:'',streak:0};if(!d.league||typeof d.league!=='object')d.league={season:1,points:0,claimed:[],sales:0,profit:0}}},
  get(k){try{return localStorage.getItem(k)}catch(e){this.ok=false;return this.mem[k]||null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){this.ok=false;this.mem[k]=v}},
  del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]},
@@ -461,7 +519,14 @@ const Save={
   ['day','time','cash','bank','xp','level','rep','seq'].forEach(k=>{if(!Number.isFinite(d[k]))d[k]=base[k]});
   d.day=Math.max(1,Math.floor(d.day));d.time=U.clamp(Math.floor(d.time),0,1440);
   ['cash','bank','xp','level','seq'].forEach(k=>d[k]=Math.max(k==='level'||k==='seq'?1:0,Math.floor(d[k])));
-  ['ledger','settings','invest','skills'].forEach(k=>d[k]=Object.assign({},base[k],d[k]));
+  ['ledger','settings','invest','skills','dailyLogin','league'].forEach(k=>d[k]=Object.assign({},base[k],d[k]));
+   d.dailyLogin.date=typeof d.dailyLogin.date==='string'?d.dailyLogin.date.slice(0,10):'';
+   d.dailyLogin.streak=U.clamp(Number.isFinite(d.dailyLogin.streak)?Math.floor(d.dailyLogin.streak):0,0,7);
+   d.league.season=Math.max(1,Math.floor(Number.isFinite(d.league.season)?d.league.season:1));
+   d.league.points=U.clamp(Number.isFinite(d.league.points)?Math.floor(d.league.points):0,0,1000000);
+   d.league.claimed=Array.isArray(d.league.claimed)?d.league.claimed.filter(x=>Number.isInteger(x)&&x>=0&&x<5):[];
+   d.league.sales=Math.max(0,Math.floor(Number.isFinite(d.league.sales)?d.league.sales:0));
+   d.league.profit=Math.max(0,Math.floor(Number.isFinite(d.league.profit)?d.league.profit:0));
   Object.keys(base.ledger).forEach(k=>{if(!Number.isFinite(d.ledger[k]))d.ledger[k]=0});
   ['qty','px','hist','avg'].forEach(k=>{if(!isObj(d.invest[k]))d.invest[k]={}});
   const okM=x=>isObj(x)&&Number.isInteger(x.model)&&!!D.models[x.model];
@@ -969,6 +1034,7 @@ const Sales={
   S.items=S.items.filter(i=>i.id!==it.id);S.jobs=S.jobs.filter(j=>j.item!==it.id);
   this.closeChats(it.id,'Товар уже продан.');
   G.stat('sells');G.stat('profit',profit);G.stat('revenue',price);G.statMax('bestProfit',profit);
+   League.add(5+Math.min(45,Math.floor(Math.max(0,profit)/2500))+(o.channel==='b2b'?8:0),profit);
   if(m.coll)G.stat('coll');if(m.rare)G.stat('rareSold');
   S.demand[m.cat]=Math.max(.7,S.demand[m.cat]*.994);
   let stars=5;const warranty=G.up('warranty');
@@ -1289,6 +1355,29 @@ const World={
 };
 World.QL=World.quests();World.AL=World.achs();
 
+/* ---------- League: сезонная дилерская лига ---------- */
+const League={
+ tiers:[{p:25,cash:3000,xp:30},{p:75,cash:8000,xp:70},{p:150,cash:18000,xp:140},{p:300,cash:35000,xp:260},{p:500,cash:70000,xp:500}],
+ ensure(){
+  if(!S)return;S.league=S.league||{season:1,points:0,claimed:[],sales:0,profit:0};
+  const season=Math.floor((S.day-1)/30)+1;
+  if(S.league.season!==season){S.league={season,points:0,claimed:[],sales:0,profit:0};G.news('Начался новый сезон Дилерской лиги. Очки и награды сезона обновлены.')}
+  if(!Array.isArray(S.league.claimed))S.league.claimed=[];
+ },
+ add(points,profit=0){
+  if(!S)return;this.ensure();S.league.points=Math.min(1000000,S.league.points+Math.max(0,Math.floor(points)));
+  S.league.sales++;S.league.profit+=Math.max(0,Math.floor(profit));
+ },
+ rank(){this.ensure();const p=S.league.points;return p>=500?'Магнат':p>=300?'Дилер':p>=150?'Предприниматель':p>=75?'Торговец':'Новичок'},
+ claim(index){
+  this.ensure();const i=Number(index),t=this.tiers[i];
+  if(!t||S.league.points<t.p)return UI.toast('Сначала наберите '+(t?t.p:0)+' очков лиги');
+  if(S.league.claimed.includes(i))return UI.toast('Эта награда уже получена в текущем сезоне');
+  S.league.claimed.push(i);G.earn(t.cash,'income');G.xp(t.xp);G.news('Награда Дилерской лиги: '+U.money(t.cash)+' и '+t.xp+' XP.');Save.write();
+  UI.toast('Награда лиги: +'+U.money(t.cash)+' · +'+t.xp+' XP');
+ }
+};
+
 /* ---------- Promo: стартовый подарок и промокоды ---------- */
 const Promo={
  giftKey:'dealer_empire_gift_claimed',
@@ -1301,6 +1390,16 @@ const Promo={
  getCodes(){return Object.assign({},this.codes,S&&S.adminPromos||{})},
  globalUsed(){
   try{const a=JSON.parse(Save.get(this.globalKey)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}
+ },
+ today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ claimDaily(){
+  if(!S)return;S.dailyLogin=S.dailyLogin||{date:'',streak:0};const p=S.dailyLogin,today=this.today();
+  if(p.date===today)return UI.toast('Ежедневная награда уже получена. Возвращайтесь завтра.');
+  const streak=p.date===this.yesterday()?Math.min(7,(p.streak||0)+1):1;
+  const rewards=[{cash:1500,xp:20},{cash:2200,xp:30},{cash:3200,xp:40},{cash:4500,xp:55},{cash:6500,xp:75},{cash:8500,xp:100},{cash:12000,xp:150}];
+  const r=rewards[streak-1];p.date=today;p.streak=streak;G.earn(r.cash,'income');G.xp(r.xp);G.news('Ежедневная награда: серия '+streak+'/7. Получено '+U.money(r.cash)+' и '+r.xp+' XP.');Save.write();
+  UI.toast('Ежедневный бонус: +'+U.money(r.cash)+' · +'+r.xp+' XP · серия '+streak+'/7');
  },
  claimGift(){
   if(!S)return;
@@ -1390,7 +1489,7 @@ const UI={
  paintSheet(){if(this.sheet)this.$('sheet').innerHTML=this.sheet()},
  closeSheet(){this.sheet=null;this.$('modal').classList.remove('on')},
  confirm(text,yes){this.yes=yes;this.open(()=>`<p style="margin-bottom:14px">${text}</p><div class="grid2"><button class="btn" data-a="close">Отмена</button><button class="btn pri" data-a="yes">Подтвердить</button></div>`)},
- titles:{admin:'Админ-панель',main:'DEALER EMPIRE',market:'Рынок',listing:'Объявление',chats:'Сообщения',chat:'Переписка',deals:'Сделки',stock:'Склад',item:'Устройство',repair:'Ремонт',sales:'Продажи',shops:'Магазины',business:'Бизнес',realty:'Недвижимость',staff:'Персонал',bank:'Банк',rivals:'Конкуренты',stats:'Статистика',ach:'Достижения',profile:'Профиль',settings:'Настройки',about:'Об игре',rewards:'Подарки и промокоды',more:'Все разделы'},
+ titles:{admin:'Админ-панель',league:'Дилерская лига',main:'DEALER EMPIRE',market:'Рынок',listing:'Объявление',chats:'Сообщения',chat:'Переписка',deals:'Сделки',stock:'Склад',item:'Устройство',repair:'Ремонт',sales:'Продажи',shops:'Магазины',business:'Бизнес',realty:'Недвижимость',staff:'Персонал',bank:'Банк',rivals:'Конкуренты',stats:'Статистика',ach:'Достижения',profile:'Профиль',settings:'Настройки',about:'Об игре',rewards:'Подарки и промокоды',more:'Все разделы'},
  render(){
   if(!S)return;
   document.body.dataset.theme=S.theme;
@@ -1441,13 +1540,21 @@ const V={
 /* ---------- Экраны ---------- */
 const Screens={};
 Screens.rewards=()=>{
- const giftDone=S.giftClaimed||Save.get(Promo.giftKey)==='1';
- const codes=Object.entries(Promo.getCodes());
- return `<div class="card gold"><div class="between"><b class="goldt">🎁 Стартовый подарок</b><span class="tag y">${giftDone?'Получен':'Доступен'}</span></div><p style="margin:8px 0">Набор начинающего перекупа: 5 000 ₽, смартфон Kvant Note 7 и 100 XP. Один раз на устройстве.</p>${giftDone?'<div class="green">Подарок уже активирован.</div>':V.btn('Забрать подарок','claimGift','','','pri wide')}</div>
- <h2>Активация промокода</h2><div class="card"><input id="promoIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите промокод" style="width:100%;margin-bottom:8px"><div class="mut" style="margin-bottom:8px">Каждый код можно активировать один раз на устройстве. Игра работает офлайн, серверная проверка не используется.</div>${V.btn('Активировать промокод','redeemPromo','','','pri wide')}</div>
- <h2>Доступные промокоды</h2>${codes.map(([code,r])=>`<div class="card"><div class="between"><b class="goldt">${code}</b><span class="tag ${S.promoUsed.includes(code)||Promo.globalUsed().includes(code)?'':'g'}">${S.promoUsed.includes(code)||Promo.globalUsed().includes(code)?'Активирован':'Доступен'}</span></div><div class="mut">${r.title}</div><div style="margin-top:5px">+${U.money(r.cash)} · +${r.xp} XP</div></div>`).join('')}
+ const giftDone=S.giftClaimed||Save.get(Promo.giftKey)==='1',codes=Object.entries(Promo.getCodes()),today=Promo.today(),daily=S.dailyLogin||{date:'',streak:0},claimed=daily.date===today;
+ const streak=claimed?daily.streak:daily.date===Promo.yesterday()?Math.min(7,daily.streak+1):1;
+ const rewards=[1500,2200,3200,4500,6500,8500,12000];
+ return `<div class="card hero-card"><div class="between"><b class="goldt">ЕЖЕДНЕВНАЯ НАГРАДА</b><span class="tag ${claimed?'':'g'}">${claimed?'Получено':'Доступно'}</span></div><div class="daily-amount">${U.money(rewards[streak-1])}</div><div class="mut">День серии: ${streak}/7 · Награда повышается за ежедневный вход</div><div class="league-track"><i style="width:${streak/7*100}%"></i></div>${V.btn(claimed?'Возвращайтесь завтра':'Забрать ежедневный бонус','claimDaily','','',claimed?'wide':'pri wide',claimed)}</div>
+ <div class="card gold"><div class="between"><b class="goldt">СТАРТОВЫЙ ПОДАРОК</b><span class="tag y">${giftDone?'Получен':'Доступен'}</span></div><p style="margin:8px 0">Набор начинающего перекупа: 5 000 ₽, смартфон Kvant Note 7 и 100 XP. Один раз на устройстве.</p>${giftDone?'<div class="green">Подарок уже активирован.</div>':V.btn('Забрать подарок','claimGift','','','pri wide')}</div>
+ <h2>Активация промокода</h2><div class="card"><input id="promoIn" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите промокод" style="width:100%;margin-bottom:8px"><div class="mut" style="margin-bottom:8px">Промокоды проверяются сервером. Для активации необходимы вход в аккаунт и подключение к интернету. Повторное использование блокируется сервером.</div>${V.btn('Активировать промокод','redeemPromo','','','pri wide')}</div>
+ <h2>Коды проекта</h2>${codes.map(([code,r])=>`<div class="card"><div class="between"><b class="goldt">${code}</b><span class="tag">${S.promoUsed.includes(code)||Promo.globalUsed().includes(code)?'Активирован':'Проверьте доступность на сервере'}</span></div><div class="mut">${r.title}</div><div style="margin-top:5px">+${U.money(r.cash)} · +${r.xp} XP</div></div>`).join('')}
  <h2>История активаций</h2>${S.promoHistory.length?S.promoHistory.map(x=>`<div class="card"><div class="between"><b>${U.clean(x.code)}</b><span class="mut">День ${x.day}</span></div><div class="green">${U.clean(x.reward)}</div></div>`).join(''):'<p class="mut">Пока нет активированных промокодов.</p>'}
- <p class="mut" style="margin-top:10px">Промокоды действуют в автономной версии и ограничиваются текущим устройством. При очистке данных приложения список локальных активаций может сброситься.</p>`;
+ <p class="mut" style="margin-top:10px">Ежедневные бонусы и стартовый подарок относятся к локальному прогрессу карьеры. Серверные промокоды работают отдельно.</p>`;
+};
+Screens.league=()=>{
+ League.ensure();const l=S.league,rank=League.rank(),next=League.tiers.find(t=>t.p>l.points),claimed=l.claimed||[];
+ return `<div class="card hero-card"><div class="mut">СЕЗОН ${l.season} · ДИЛЕРСКАЯ ЛИГА</div><div class="league-rank">${rank}</div><div class="league-score">${l.points.toLocaleString('ru-RU')} <span>очков</span></div><div class="mut">${next?'До следующей награды: '+(next.p-l.points)+' очк.':'Все сезонные пороги пройдены'}</div><div class="league-track"><i style="width:${Math.min(100,l.points/500*100)}%"></i></div><div class="grid3" style="margin-top:12px">${V.stat('Продажи в сезоне',l.sales)}${V.stat('Положительная прибыль',U.short(l.profit)+' ₽')}${V.stat('Сезон',l.season)}</div></div>
+ <h2>Сезонные награды</h2>${League.tiers.map((t,i)=>{const done=claimed.includes(i),ready=l.points>=t.p;return `<div class="card"><div class="between"><div><b class="goldt">${t.p} очков</b><div class="mut">+${U.money(t.cash)} · +${t.xp} XP</div></div>${done?'<span class="tag g">Получено</span>':V.btn(ready?'Забрать':'В процессе','leagueClaim',i,'',ready?'sm pri':'sm',!ready)}</div><div class="league-track"><i style="width:${Math.min(100,l.points/t.p*100)}%"></i></div></div>`}).join('')}
+ <h2>Как зарабатывать очки</h2><div class="card"><div class="between"><span>Каждая продажа</span><b>+5 очков</b></div><div class="between"><span>Прибыль</span><b>+1 за каждые 2 500 ₽</b></div><div class="between"><span>B2B-заказ</span><b>+8 дополнительных</b></div><p class="mut" style="margin-top:8px">Сезон длится 30 игровых дней. После смены сезона очки и награды сбрасываются, карьерный прогресс сохраняется.</p></div>`;
 };
 
 Screens.admin=()=>{
@@ -1467,6 +1574,7 @@ Screens.admin=()=>{
 };
 
 Screens.main=()=>{
+ League.ensure();
  const done=S.tut>=5;
  const steps=['Откройте объявление «Kvant Note 7» на рынке — оно отмечено тегом «Обучение».','Напишите продавцу: задайте вопрос и предложите свою цену.','Цена согласована! Откройте объявление или чат и купите телефон.','Откройте телефон на складе и выставьте на продажу дороже, чем купили.','Откройте «Сообщения», договоритесь с покупателем и передайте товар.'];
  const tl=S.listings.find(l=>l.special==='tutorial'),ti=S.items[0];
@@ -1475,7 +1583,7 @@ Screens.main=()=>{
  if(tl&&S.tut<3)target=S.tut===1&&S.chats['s'+tl.id]?['chat','s'+tl.id]:['listing',tl.id];
  else if(S.tut===3&&ti)target=['item',ti.id];
  else if(S.tut===4)target=['chats',''];
- let h='<div class="card gold"><div class="between"><b class="goldt">🎁 Подарки и промокоды</b>'+V.btn('Открыть','go','rewards','','sm pri')+'</div><div class="mut" style="margin-top:5px">Заберите стартовый набор и активируйте бонусы Новограда.</div></div><div style="margin-bottom:10px">'+V.btn('⚙ АДМИН-ПАНЕЛЬ','go','admin','','wide')+'</div>';
+ let h='<div class="card gold"><div class="between"><b class="goldt">🎁 Подарки и промокоды</b>'+V.btn('Открыть','go','rewards','','sm pri')+'</div><div class="mut" style="margin-top:5px">Заберите ежедневный бонус и стартовый набор.</div></div><div class="card league-home"><div class="between"><div><div class="mut">ДИЛЕРСКАЯ ЛИГА · СЕЗОН '+S.league.season+'</div><b class="goldt">'+League.rank()+'</b><div class="mut">'+S.league.points+' очков · '+S.league.sales+' продаж</div></div>'+V.btn('Открыть','go','league','','sm pri')+'</div><div class="league-track"><i style="width:'+Math.min(100,S.league.points/500*100)+'%"></i></div></div><div style="margin-bottom:10px">'+V.btn('⚙ АДМИН-ПАНЕЛЬ','go','admin','','wide')+'</div>';
  if(!done)h+=`<div class="card gold"><div class="between"><b class="goldt">🎓 Обучение · шаг ${S.tut+1}/5</b>${V.btn('Пропустить','skipTut','','','sm')}</div><p style="margin:6px 0 8px">${S.tut===0&&!tl?'Найдите на рынке устройство дешевле оценки, купите и перепродайте с прибылью.':steps[S.tut]}</p>${V.btn('Перейти →','go',target[0],target[1],'pri wide')}</div>`;
  if(S.choice!=null){const a=D.choiceSrc[S.choice].split('|');h+=`<div class="card gold"><b class="goldt">⚡ ${a[0]}</b><p style="margin:4px 0 8px">${a[1]}</p><div class="grid2">${V.btn(a[2],'choose','a','','pri')}${V.btn(a[7],'choose','b')}</div></div>`}
  const rep=S.reports[0];
@@ -1491,7 +1599,7 @@ Screens.main=()=>{
  h+='<h2>Новости Новограда</h2><div class="card">'+S.news.slice(0,8).map(n=>`<div style="margin-bottom:6px"><span class="mut">День ${n.d}.</span> ${n.t}</div>`).join('')+'</div><div class="mut" style="text-align:center">DEALER EMPIRE · By.Kislorodow</div>';
  return h;
 };
-Screens.more=()=>`<div class="grid3">${[['admin','⚙ Админ-панель'],['main','Главная'],['market','Рынок'],['chats','Сообщения'],['deals','Сделки'],['stock','Склад'],['repair','Ремонт'],['sales','Продажи'],['shops','Магазины'],['business','Бизнес'],['realty','Недвижимость'],['staff','Персонал'],['bank','Банк'],['rivals','Конкуренты'],['stats','Статистика'],['ach','Достижения'],['profile','Профиль'],['settings','Настройки'],['about','Об игре'],['rewards','Подарки и промокоды']].map(([k,n])=>`<button class="btn" style="padding:14px 2px;font-size:11.5px" data-a="go" data-v="${k}"><span class="goldt">${Art.ico(k,28)}</span><br>${n}</button>`).join('')}</div><div style="margin-top:12px">${V.btn('🏠 Главное меню','title','','','wide')}</div><p class="mut" style="text-align:center;margin-top:12px">By.Kislorodow</p>`;
+Screens.more=()=>`<div class="grid3">${[['admin','⚙ Админ-панель'],['league','Дилерская лига'],['main','Главная'],['market','Рынок'],['chats','Сообщения'],['deals','Сделки'],['stock','Склад'],['repair','Ремонт'],['sales','Продажи'],['shops','Магазины'],['business','Бизнес'],['realty','Недвижимость'],['staff','Персонал'],['bank','Банк'],['rivals','Конкуренты'],['stats','Статистика'],['ach','Достижения'],['profile','Профиль'],['settings','Настройки'],['about','Об игре'],['rewards','Подарки и промокоды']].map(([k,n])=>`<button class="btn" style="padding:14px 2px;font-size:11.5px" data-a="go" data-v="${k}"><span class="goldt">${Art.ico(k,28)}</span><br>${n}</button>`).join('')}</div><div style="margin-top:12px">${V.btn('🏠 Главное меню','title','','','wide')}</div><p class="mut" style="text-align:center;margin-top:12px">By.Kislorodow</p>`;
 Screens.market=()=>{
  const f=UI.f;
  let list=S.listings.filter(l=>(f.cat==='all'||G.model(l.model).cat===f.cat)&&(f.dist==='all'||l.district===f.dist)&&(!f.q||G.model(l.model).n.toLowerCase().includes(f.q.toLowerCase())));
@@ -1567,7 +1675,7 @@ Screens.item=id=>{
   if(bad.length)h+='<h2>Ремонт</h2>'+bad.map(([d,i])=>`<div class="card"><div class="between"><b>${D.parts[d.part].n}</b><span class="mut">на складе деталей: ${Repair.stock(it.model,d.part)}</span></div><p class="mut">Самостоятельно: ${Repair.minutes(d.part)} мин, успех ${Math.round(Repair.chance(d)*100)}%</p><div class="grid2">${V.btn('Купить деталь '+U.short(Repair.partCost(it.model,d.part))+' ₽','buyPart',it.id,d.part,'sm')}${V.btn('🔧 Починить самому','selfFix',it.id,i,'sm pri',!Repair.stock(it.model,d.part))}${V.btn('Отдать мастеру','masterFix',it.id,i,'sm',!G.role('master').length)}${V.btn('В сервис '+U.short(Repair.serviceCost(it,d.part))+' ₽','extFix',it.id,i,'sm')}</div></div>`).join('');
   const est=Sales.market(it,S.home);
   if(!it.listed)h+=`<h2>Выставить на продажу</h2><div class="card"><div class="mut">Ваша цена, ₽</div><input id="priceIn" type="number" inputmode="numeric" value="${U.round(Math.max(est*1.05,S.tut===3?it.cost*1.25:0))}"><div class="mut" style="margin-top:6px">Где встречаться с покупателями</div>${V.select('noop',D.districts.map(d=>[d.id,d.n+' (×'+G.dist(d.id).price.toFixed(2)+')']),S.home,'distIn')}<label class="row" style="margin:10px 0"><input id="discIn" type="checkbox" style="width:20px;height:20px" checked><span>Честно указать найденные дефекты</span></label>${V.btn('📢 Опубликовать объявление','list',it.id,'','pri wide')}</div>`;
-  else h+=`<h2>Объявление</h2><div class="card"><div class="between"><span>${G.dist(it.listed.district).n}</span><span class="price">${U.money(it.listed.price)}</span></div><p class="mut">Интерес: ${Math.round(Math.min(1,Sales.rate(it))*100)}% · открытых диалогов: ${open.length}</p>${open.map(c=>`<div style="margin-bottom:6px">${V.btn('💬 '+c.who.name+': '+U.money(c.agreed||c.ask),'go','chat',c.id,'wide')}</div>`).join('')}<div class="grid2">${V.btn('Искать покупателя (45 мин)','search',it.id,'','pri sm')}${V.btn('Снять с продажи','unlist',it.id,'','sm')}</div><div class="row" style="margin-top:8px"><input id="priceIn" type="number" inputmode="numeric" value="${it.listed.price}">${V.btn('Изменить цену','reprice',it.id,'','sm')}</div></div>`;
+  else h+=`<h2>Объявление</h2><div class="card"><div class="between"><span>${G.dist(it.listed.district).n}</span><span class="price">${U.money(it.listed.price)}</span></div><p class="mut">Интерес: ${Math.round(Math.min(1,Sales.rate(it))*100)}% · открытых диалогов: ${open.length}</p>${open.map(c=>`<div style="margin-bottom:6px">${V.btn('💬 '+c.who.name+': '+U.money(c.agreed||c.ask),'go','chat',c.id,'wide')}</div>`).join('')}<div class="grid2">${V.btn('Искать покупателя (45 мин)','search',it.id,'','pri sm')}${V.btn('Снять с продажи','unlist',it.id,'','sm')}</div><div class="row" style="margin-top:8px"><input id="priceEditIn" type="number" inputmode="numeric" value="${it.listed.price}">${V.btn('Изменить цену','reprice',it.id,'','sm')}</div></div>`;
   h+=`<h2>Диагностика</h2><div class="card">${V.inspectGrid(it,false)}<div style="margin-top:8px">${V.btn('Полная диагностика — '+U.money(Deal.diagCost(it))+' (30 мин)','diag',it.id,'','wide sm')}</div></div>${V.btn('🧩 Разобрать на запчасти (60 мин)','disasm',it.id,'','wide no')}`;
  }
  return h;
@@ -1767,7 +1875,7 @@ const A={
  extFix(id,i){itemDo(id,it=>Repair.external(it,+i))},
  sellPart:k=>Repair.sellPart(k),
  list(id){itemDo(id,it=>{const d=UI.$('discIn');Sales.list(it,UI.val('priceIn'),UI.val('distIn')||S.home,d&&d.checked)})},
- reprice(id){itemDo(id,it=>{if(it.listed)Sales.list(it,UI.val('priceIn'),it.listed.district,it.listed.disclose)})},
+ reprice(id){itemDo(id,it=>{if(it.listed)Sales.list(it,UI.val('priceEditIn')||UI.val('priceIn'),it.listed.district,it.listed.disclose)})},
  unlist(id){itemDo(id,it=>Sales.unlist(it))},
  search(id){itemDo(id,it=>Sales.search(it))},
  disasm(id){itemDo(id,it=>UI.confirm('Разобрать «'+G.model(it.model).n+'» на запчасти? Отменить будет нельзя.',()=>{Repair.disassemble(it);if(!G.item(it.id))UI.back()}))},
@@ -1790,6 +1898,8 @@ const A={
  wholesale:c=>UI.confirm('Продать оптом все вещи категории «'+G.cat(c).n+'»?',()=>Biz.wholesaleSell(c)),
  skill:k=>Biz.skill(k),theme:k=>{S.theme=k},
   claimGift:()=>Promo.claimGift(),
+  claimDaily:()=>Promo.claimDaily(),
+  leagueClaim:i=>League.claim(i),
   redeemPromo:()=>Promo.redeem(UI.val('promoIn')),
  sideJob:()=>Biz.sideJob(),
  choose:o=>World.choose(o),
@@ -1993,7 +2103,7 @@ const Cloud = {
    const data=await this.refreshMe();
    if(data.save&&data.save.payload){
     UI.confirm('Найдено облачное сохранение от '+new Date(data.save.updated_at).toLocaleString('ru-RU')+'. Заменить текущую карьеру облачной копией?',()=>{
-     try{S=data.save.payload;Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
+     try{S=Save.unpack(Save.pack(data.save.payload));Save.write();Title.hide();UI.go('main');UI.toast('Облачная карьера загружена и проверена')}catch(e){UI.toast('Не удалось загрузить сохранение: '+e.message)}
     });
    }else if(S){
     await this.api('save',{save_version:SAVE_VERSION,payload:S},'POST');
