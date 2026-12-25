@@ -1944,10 +1944,20 @@ const Cloud = {
   if(!this.client)return UI.toast('Сервис авторизации пока недоступен. Проверьте интернет.');
   const email=UI.val('cloudEmail').trim(),password=UI.val('cloudPassword');
   if(!email||!password)return UI.toast('Введите почту и пароль');
-  const {error}=await this.client.auth.signInWithPassword({email,password});
+  const {data,error}=await this.client.auth.signInWithPassword({email,password});
   if(error)return UI.toast('Ошибка входа: '+error.message);
-  await this.refreshMe();UI.toast('Вход выполнен');
-  if(Title.on)Title.show();
+  if(!data||!data.session)return UI.toast('Вход подтверждён, но сессия не получена. Повторите попытку.');
+  this.session=data.session;
+  try{
+   Save.activateAccount(this.session.user.id);
+   await this.refreshMe();
+   Title.show();
+   UI.toast('Вход выполнен. Добро пожаловать!');
+  }catch(e){
+   console.error('После входа не удалось загрузить профиль:',e);
+   Title.show();
+   UI.toast('Вход выполнен, но профиль не загрузился: '+e.message);
+  }
  },
  async signUp(){
   if(!this.client)return UI.toast('Сервис авторизации пока недоступен. Проверьте интернет.');
@@ -1956,9 +1966,12 @@ const Cloud = {
   if(!UI.$('cloudPrivacyAccept')?.checked)return UI.toast('Перед регистрацией ознакомьтесь с политикой конфиденциальности и подтвердите согласие.');
   const {data,error}=await this.client.auth.signUp({email,password,options:{data:{nickname}}});
   if(error)return UI.toast('Ошибка регистрации: '+error.message);
-  if(data.session){this.session=data.session;await this.refreshMe();UI.toast('Аккаунт создан')}
-  else UI.toast('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.');
-  if(Title.on)Title.show();
+  if(data.session){
+   this.session=data.session;
+   try{Save.activateAccount(this.session.user.id);await this.refreshMe();UI.toast('Аккаунт создан');}
+   catch(e){console.error('Профиль после регистрации:',e);UI.toast('Аккаунт создан, но профиль не загрузился: '+e.message);}
+  }else UI.toast('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.');
+  Title.show();
  },
  async signOut(){
   if(S)Save.write();
