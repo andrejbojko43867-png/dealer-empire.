@@ -271,6 +271,53 @@ input:focus,select:focus,textarea:focus{border-color:#47915e;box-shadow:0 0 0 3p
 @media(max-width:380px){#xmasGarland{margin-left:4px;margin-right:4px;height:25px}#xmasGarland svg{height:30px}.xmas-bulb{width:7px;height:9px}}
 @media(prefers-reduced-motion:reduce){#xmasSnow:before,#xmasSnow:after,.xmas-bulb{animation:none!important}}
 
+
+/* 2.2.0 selectable themes */
+body[data-ui-theme="christmas"]{--bg:#8f1825;--bg2:#a9212d;--card:#fff8eb;--card2:#ffefdc;--line:#e4b7a5;--txt:#4b2020;--mut:#936d64;--gold:#b7832e;--gold2:#e8c66d;--gold3:#9b7629;--green:#287448;--red:#bd2737;--blue:#477da5}
+html body[data-ui-theme="christmas"]{background:radial-gradient(ellipse at 50% 0,#c83b42 0,#9e1d2b 48%,#741522 100%)!important;color:#fff7e9}
+body[data-ui-theme="christmas"] #app{background:linear-gradient(180deg,#fff8eb,#fff3e4 52%,#f8e9dc);border-color:#d58d78;box-shadow:0 0 55px #4c071b88}
+body[data-ui-theme="christmas"] header,body[data-ui-theme="christmas"] nav{background:rgba(255,247,233,.97);border-color:#e4b7a5}
+body[data-ui-theme="christmas"] .htitle{color:#8f1825}
+body[data-ui-theme="christmas"] .chip{background:linear-gradient(145deg,#fffaf0,#f8e6d8);border-color:#e4b7a5}
+body[data-ui-theme="christmas"] .chip b{color:#64252a}
+body[data-ui-theme="christmas"] .card{background:linear-gradient(145deg,#fffaf0,#f8eadd);border-color:#e5c4ad;color:#4b2020}
+body[data-ui-theme="christmas"] .btn{background:linear-gradient(145deg,#fffaf0,#f2dfd0);border-color:#d9b8a5;color:#64252a}
+body[data-ui-theme="christmas"] .btn.pri{background:linear-gradient(120deg,#d94b4e,#a91f31 60%,#791a2a);color:#fff8e9}
+body[data-ui-theme="christmas"] nav button{color:#906d64}
+body[data-ui-theme="christmas"] nav button.on,body[data-ui-theme="christmas"] h2{color:#a51f30}
+body[data-ui-theme="christmas"] input,body[data-ui-theme="christmas"] select,body[data-ui-theme="christmas"] textarea{background:#fffaf2;color:#4b2020;border-color:#dfbba7}
+body[data-ui-theme="christmas"] #sheet{background:#fff5e8;color:#4b2020;border-color:#b7832e}
+body[data-ui-theme="christmas"] #xmasGarland,body[data-ui-theme="christmas"] #xmasSnow{display:block}
+body[data-ui-theme="black"]{--bg:#090b10;--bg2:#11151e;--card:#171d28;--card2:#202938;--line:#303b4e;--txt:#edf1f7;--mut:#9aa6b8;--gold:#d5dbe5;--gold2:#fff;--gold3:#68788f;--green:#4bd39a;--red:#ff6677;--blue:#72b7ff}
+html body[data-ui-theme="black"]{background:#080a0f!important;color:#edf1f7}
+body[data-ui-theme="black"] #app{background:linear-gradient(180deg,#111722,#090d15 75%);border-color:#273344}
+body[data-ui-theme="black"] header,body[data-ui-theme="black"] nav{background:rgba(12,16,24,.97);border-color:#303b4e}
+body[data-ui-theme="black"] .htitle,body[data-ui-theme="black"] .chip b{color:#f2f5fa}
+body[data-ui-theme="black"] .chip,body[data-ui-theme="black"] .card{background:linear-gradient(145deg,#202938,#151c27);border-color:#303b4e;color:#edf1f7}
+body[data-ui-theme="black"] .btn{background:linear-gradient(145deg,#263244,#182230);border-color:#3a485d;color:#edf1f7}
+body[data-ui-theme="black"] .btn.pri{background:linear-gradient(120deg,#e7edf5,#9ba9bc);color:#111722}
+body[data-ui-theme="black"] nav button{color:#9aa6b8}
+body[data-ui-theme="black"] nav button.on,body[data-ui-theme="black"] h2{color:#e0e8f4}
+body[data-ui-theme="black"] input,body[data-ui-theme="black"] select,body[data-ui-theme="black"] textarea{background:#0b111a;color:#edf1f7;border-color:#344256}
+body[data-ui-theme="black"] #sheet{background:#111a26;color:#edf1f7;border-color:#68788f}
+body[data-ui-theme="black"] #xmasGarland,body[data-ui-theme="black"] #xmasSnow{display:none}
+body[data-ui-theme="neon"]{--bg:#070b15;--bg2:#0b1424;--card:#101d31;--card2:#142943;--line:#24516b;--txt:#e8fbff;--mut:#8eafc3;--gold:#53eaff;--gold2:#b8f8ff;--gold3:#247d9c;--green:#50f0b0;--red:#ff5e9c;--blue:#9b8cff}
+html body[data-ui-theme="neon"]{background:radial-gradient(ellipse at 50% 0,#103b56,#050914 70%)!important;color:#e8fbff}
+body[data-ui-theme="neon"] #app{background:linear-gradient(180deg,#0d1d30,#070d19);border-color:#24516b;box-shadow:0 0 45px #00d9ff22}
+body[data-ui-theme="neon"] header,body[data-ui-theme="neon"] nav{background:rgba(5,14,27,.97);border-color:#24516b}
+body[data-ui-theme="neon"] .htitle,body[data-ui-theme="neon"] .chip b{color:#e8fbff}
+body[data-ui-theme="neon"] .chip,body[data-ui-theme="neon"] .card{background:linear-gradient(145deg,#142943,#0c192b);border-color:#24516b;color:#e8fbff;box-shadow:0 0 18px #00d9ff0b}
+body[data-ui-theme="neon"] .btn{background:linear-gradient(145deg,#173550,#10243a);border-color:#286987;color:#e8fbff}
+body[data-ui-theme="neon"] .btn.pri{background:linear-gradient(120deg,#b8f8ff,#53eaff 55%,#8d8cff);color:#06121e}
+body[data-ui-theme="neon"] nav button{color:#8eafc3}
+body[data-ui-theme="neon"] nav button.on,body[data-ui-theme="neon"] h2{color:#53eaff}
+body[data-ui-theme="neon"] input,body[data-ui-theme="neon"] select,body[data-ui-theme="neon"] textarea{background:#081525;color:#e8fbff;border-color:#286987}
+body[data-ui-theme="neon"] #sheet{background:#0b1a2b;color:#e8fbff;border-color:#247d9c}
+body[data-ui-theme="neon"] #xmasGarland,body[data-ui-theme="neon"] #xmasSnow{display:none}
+.theme-choice{display:flex;align-items:center;gap:10px;text-align:left;min-height:58px}
+.theme-dot{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid currentColor;box-shadow:inset 0 0 0 5px #ffffff22}
+.theme-choice.active{outline:2px solid var(--gold);outline-offset:1px}
+
 </style>
 </head>
 <body data-theme="gold">
@@ -294,8 +341,8 @@ input:focus,select:focus,textarea:focus{border-color:#47915e;box-shadow:0 0 0 3p
    Модули: U (утилиты), D (данные), Save, Econ, Market, Nego, Intent,
    Shop (ремонт/продажи), Biz, World (день, события, конкуренты), UI, A.
    ===================================================================== */
-const VERSION='2.1.0', SAVE_VERSION=3;
-const CHANGELOG=[['2.1.0','Новогоднее оформление: светлая кремовая тема, еловые гирлянды с мерцающими огнями, снег, праздничные карточки и сезонное оформление интерфейса.'],['2.0.0','Полный редизайн интерфейса, Дилерская лига с сезонными наградами, ежедневные бонусы и усиленная проверка облачных сохранений.'],['1.5.6','Исправлена активация сессии после входа и обновление главного меню; профиль аккаунта загружается сразу после авторизации.'],['1.5.3','Разделены локальные сохранения по аккаунтам, исправлено затирание игрового баланса при облачном обновлении профиля.'],['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
+const VERSION='2.2.0', SAVE_VERSION=3;
+const CHANGELOG=[['2.2.0','Добавлены три переключаемые темы: чёрная, новогодняя с красным фоном и неоновая. Выбор сохраняется в настройках.'],['2.1.0','Новогоднее оформление: светлая кремовая тема, еловые гирлянды с мерцающими огнями, снег, праздничные карточки и сезонное оформление интерфейса.'],['2.0.0','Полный редизайн интерфейса, Дилерская лига с сезонными наградами, ежедневные бонусы и усиленная проверка облачных сохранений.'],['1.5.6','Исправлена активация сессии после входа и обновление главного меню; профиль аккаунта загружается сразу после авторизации.'],['1.5.3','Разделены локальные сохранения по аккаунтам, исправлено затирание игрового баланса при облачном обновлении профиля.'],['1.5.2','Добавлена политика конфиденциальности и подтверждение ознакомления при регистрации.'],['1.5.1','Исправлена обработка дубликатов промокодов и усилена защита облачного кошелька.'],['1.5.0','Регистрация и вход обязательны для запуска игры. Локальный обход через сохранения заблокирован.'],['1.4.1','Исправлены начисление денег, синхронизация облачного кошелька и ошибки создания промокодов.'],['1.4.0','Подключены серверные аккаунты, облачные сохранения и глобальная админ-панель DEALER EMPIRE.'],['1.3.0','Добавлена локальная панель администратора и управление пользовательскими промокодами.'],['1.2.0','Базовая вместимость склада — 5 устройств, улучшенные стеллажи дают +5 мест за уровень.'],['1.1.0','Подарки и промокоды, миграция сохранений, стартовый бонус, улучшенная проверка данных.'],['1.0.0','Первый релиз: рынок из 270 моделей, переговоры, диагностика, ремонт, продажи, бизнес-империя, банк, 15 конкурентов.']];
 
 /* ---------- U: утилиты ---------- */
 const U={
@@ -569,7 +616,7 @@ function newState(scen){
   props:[{id:1,type:'garage',district:'sleep',own:false}],staff:[],cands:[],contracts:[],orders:[],loans:[],
   invest:{dep:0,qty:{},px:{NVG:100,TEH:250,RTL:60},hist:{NVG:[100],TEH:[250],RTL:[60]}},
   demand:{},dhist:{},mods:[],comps:[],stats:{},ach:{},quests:{},daily:[],weekly:null,news:[],reviews:[],reports:[],deals:[],collection:{},upgrades:{},pending:[],choice:null,giftClaimed:false,promoUsed:[],promoHistory:[],adminPromos:{},adminPromoUses:{},adminLog:[],dailyLogin:{date:'',streak:0},league:{season:1,points:0,claimed:[],sales:0,profit:0},
-  ledger:newLedger(),taxBase:0,taxDue:0,theme:'gold',settings:{fx:true,vibro:true,scoutBudget:15000},tut:0,side:0};
+  ledger:newLedger(),taxBase:0,taxDue:0,theme:'gold',settings:{fx:true,vibro:true,uiTheme:'christmas',scoutBudget:15000},tut:0,side:0};
  D.cats.forEach(c=>{s.demand[c.id]=1;s.dhist[c.id]=[1]});
  s.comps=D.compSrc.split(';').map(x=>{const a=x.split('|');return{n:a[0],style:a[1],cat:a[2],cap:+a[3],aggr:+a[4],district:a[5],shops:+a[3]>600000?2:+a[3]>300000?1:0,rev:Math.round(+a[3]*.03),bought:0,hist:[+a[3]]}});
  return s;
@@ -1592,6 +1639,7 @@ const UI={
  render(){
   if(!S)return;
   document.body.dataset.theme=S.theme;
+  document.body.dataset.uiTheme=['black','christmas','neon'].includes(S.settings&&S.settings.uiTheme)?S.settings.uiTheme:'christmas';
   const r=this.route;
   const root=['main','market','chats','stock','more'].includes(r.name);
   this.$('hdr').innerHTML=`<div class="hrow">${root?Art.logo('').replace('<svg class=""','<svg width="28" height="28"'):`<button class="btn sm" data-a="back" aria-label="Назад">${Art.ico('back',18)}</button>`}<div class="htitle">${this.titles[r.name]||''}</div><span class="tag y">День ${S.day} · ${Math.floor(S.time/60)}:${String(S.time%60).padStart(2,'0')} ч</span></div>
@@ -1860,10 +1908,10 @@ Screens.profile=()=>{
  <h2>Карьера: ${Object.keys(S.quests).length} / ${World.QL.length}</h2><div class="card">${World.QL.map(q=>`<div class="${S.quests[q.i]?'green':'mut'}">${S.quests[q.i]?'✔':'○'} ${q.n}</div>`).join('')}</div>
  <h2>Оформление (за достижения)</h2><div class="grid2">${Object.entries(D.themes).map(([k,t])=>V.btn(t.n+(n<t.req?' 🔒 '+t.req:''),'theme',k,'',S.theme===k?'pri':'',n<t.req)).join('')}</div>`;
 };
-Screens.settings=()=>`<div class="card">${V.btn((S.settings.fx?'✔':'✖')+' Эффекты покупки и продажи','toggle','fx','','wide')}<div style="height:8px"></div>${V.btn((S.settings.vibro?'✔':'✖')+' Вибрация','toggle','vibro','','wide')}</div>
- <h2>Сохранение</h2><div class="card">${Save.ok?'<p class="mut">Автосохранение включено.</p>':'<p class="red">Хранилище устройства недоступно! Делайте экспорт вручную.</p>'}<div class="grid2" style="margin-top:8px">${V.btn('💾 Сохранить','save','','','pri')}${V.btn('🗂 Создать копию','backup')}${V.btn('⬆ Экспорт JSON','export')}${V.btn('⬇ Импорт JSON','import')}</div></div>
- <h2>Резервные копии</h2>${Save.listBackups().map(b=>`<div class="card"><div class="between"><div><b>День ${b.day}</b><div class="mut">${U.money(b.cash)} · ${new Date(b.ts).toLocaleString('ru-RU')}</div></div>${V.btn('Восстановить','restore',b.i,'','sm')}</div></div>`).join('')||'<p class="mut">Копии создаются каждый игровой день.</p>'}
- <h2>Прочее</h2>${V.btn('Об игре','go','about','','wide')}<div style="height:8px"></div>${V.btn('🏠 Главное меню','title','','','wide')}<div style="height:8px"></div>${V.btn('🗑 Сбросить прогресс','reset','','','wide no')}`;
+Screens.settings=()=>{const active=(S.settings&&S.settings.uiTheme)||'christmas';return \`<h2>Оформление игры</h2><div class="card"><p class="mut" style="margin-bottom:9px">Выберите тему интерфейса. Настройка сохраняется вместе с карьерой.</p><div style="display:grid;gap:8px"><button class="btn theme-choice \${active==='black'?'active':''}" data-a="setUiTheme" data-v="black"><span class="theme-dot" style="background:linear-gradient(135deg,#111827,#64748b)"></span><span class="grow"><b>Чёрная</b><span class="mut" style="display:block">Графитовый интерфейс</span></span><b>\${active==='black'?'✓':''}</b></button><button class="btn theme-choice \${active==='christmas'?'active':''}" data-a="setUiTheme" data-v="christmas"><span class="theme-dot" style="background:linear-gradient(135deg,#b51f32,#e5b94c,#287448)"></span><span class="grow"><b>Новогодняя</b><span class="mut" style="display:block">Красный фон, гирлянды и снег</span></span><b>\${active==='christmas'?'✓':''}</b></button><button class="btn theme-choice \${active==='neon'?'active':''}" data-a="setUiTheme" data-v="neon"><span class="theme-dot" style="background:linear-gradient(135deg,#061522,#42eaff,#8b7bff)"></span><span class="grow"><b>Неоновая</b><span class="mut" style="display:block">Холодное свечение и яркие акценты</span></span><b>\${active==='neon'?'✓':''}</b></button></div></div><div class="card">\${V.btn((S.settings.fx?'✔':'✖')+' Эффекты покупки и продажи','toggle','fx','','wide')}<div style="height:8px"></div>\${V.btn((S.settings.vibro?'✔':'✖')+' Вибрация','toggle','vibro','','wide')}</div>
+ <h2>Сохранение</h2><div class="card">\${Save.ok?'<p class="mut">Автосохранение включено.</p>':'<p class="red">Хранилище устройства недоступно! Делайте экспорт вручную.</p>'}<div class="grid2" style="margin-top:8px">\${V.btn('💾 Сохранить','save','','','pri')}\${V.btn('🗂 Создать копию','backup')}\${V.btn('⬆ Экспорт JSON','export')}\${V.btn('⬇ Импорт JSON','import')}</div></div>
+ <h2>Резервные копии</h2>\${Save.listBackups().map(b=>\`<div class="card"><div class="between"><div><b>День \${b.day}</b><div class="mut">\${U.money(b.cash)} · \${new Date(b.ts).toLocaleString('ru-RU')}</div></div>\${V.btn('Восстановить','restore',b.i,'','sm')}</div></div>\`).join('')||'<p class="mut">Копии создаются каждый игровой день.</p>'}
+ <h2>Прочее</h2>\${V.btn('Об игре','go','about','','wide')}<div style="height:8px"></div>\${V.btn('🏠 Главное меню','title','','','wide')}<div style="height:8px"></div>\${V.btn('🗑 Сбросить прогресс','reset','','','wide no')}\`};
 const aboutHtml=()=>`<div style="text-align:center">${Art.logo()}<div class="brand" style="font-size:22px">DEALER EMPIRE</div><div class="sub">ТЕХНОБИЗНЕС</div><div class="sign">Created by Kislorodow<br>By.Kislorodow</div><p class="mut">Версия ${VERSION}</p></div>
  <h2>Титры</h2><div class="card">Идея, автор и издатель: <b>By.Kislorodow</b><br>Игровой дизайн, мир Новограда: DEALER EMPIRE<br><span class="mut">Все бренды, компании, персонажи и город вымышлены.</span></div>
  <h2>Конфиденциальность</h2><div class="card">Для аккаунта игра обрабатывает электронную почту, игровой ник и идентификатор аккаунта. В облаке хранятся игровой прогресс, баланс, инвентарь и история активации промокодов. Часть настроек и локальное сохранение хранятся на устройстве. <a href="https://andrejbojko43867-png.github.io/dealer-empire./privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>. Вопросы об обработке и удалении данных: контакт разработчика указан в политике.</div>
@@ -2007,6 +2055,7 @@ const A={
   const r=World.endDay();UI.go('main');
   UI.open(()=>`<h3 class="goldt">Итоги дня ${r.day}</h3><div class="price" style="font-size:24px">${r.profit>=0?'+':''}${U.money(r.profit)}</div><p class="mut">Торговый результат за день</p>${r.notes.map(n=>`<div class="card">${n}</div>`).join('')||'<p class="mut">День прошёл спокойно.</p>'}${V.btn('Начать день '+S.day,'close','','','pri wide')}`);
  },
+ setUiTheme(v){if(!['black','christmas','neon'].includes(v))return;S.settings=S.settings||{};S.settings.uiTheme=v;Save.write();UI.render();UI.toast('Тема изменена')},
  toggle(k){S.settings[k]=!S.settings[k]},
  save(){Save.write();UI.toast(Save.ok?'💾 Игра сохранена':'Хранилище недоступно — используйте экспорт')},
  backup(){Save.backup();UI.toast('Резервная копия создана')},
